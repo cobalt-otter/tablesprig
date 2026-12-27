@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "seed": "orchard-42",
+  "tables": {
+    "customers": {
+      "rows": 48,
+      "primaryKey": ["id"],
+      "unique": [["email"]],
+      "columns": {
+        "id": "integer",
+        "name": { "type": "text", "rule": { "kind": "name" } },
+        "email": { "type": "text", "rule": { "kind": "email", "from": "name" } },
+        "city": "text",
+        "joined_on": { "type": "date", "rule": { "kind": "date", "start": "2024-01-01", "end": "2025-03-31" } },
+        "tier": { "type": "text", "rule": { "kind": "choice", "values": ["Standard", "Plus", "Pro"], "weights": [65, 25, 10] } }
+      }
+    },
+    "orders": {
+      "rows": 128,
+      "primaryKey": ["id"],
+      "columns": {
+        "id": { "type": "integer", "rule": { "kind": "sequence", "start": 1001 } },
+        "customer_id": "integer",
+        "status": { "type": "text", "rule": { "kind": "choice", "values": ["Delivered", "In transit", "Cancelled"], "weights": [78, 16, 6] } },
+        "placed_on": { "type": "date", "rule": { "kind": "after", "from": "customer.joined_on", "minDays": 0, "maxDays": 120 } },
+        "due_on": { "type": "date", "rule": { "kind": "after", "from": "placed_on", "minDays": 5, "maxDays": 7 } },
+        "arrived_on": {
+          "type": "date", "nullable": true,
+          "rule": {
+            "kind": "when", "from": "status", "equals": "Delivered",
+            "then": { "kind": "after", "from": "placed_on", "minDays": 1, "maxDays": 5 },
+            "else": {
+              "kind": "when", "from": "status", "equals": "Late",
+              "then": { "kind": "after", "from": "due_on", "minDays": 1, "maxDays": 5 },
+              "else": { "kind": "constant", "value": null }
+            }
+          }
+        },
+        "total_cents": { "type": "integer", "rule": { "kind": "sum", "table": "items", "via": "order", "column": "line_cents" } }
+      },
+      "foreignKeys": [
+        { "as": "customer", "columns": ["customer_id"], "table": "customers", "references": ["id"], "skew": 1.45 }
+      ]
+    },
+    "items": {
+      "rows": 360,
+      "primaryKey": ["order_id", "product_id"],
+      "columns": {
+        "order_id": "integer",
+        "product_id": "integer",
+        "quantity": { "type": "integer", "rule": { "kind": "choice", "values": [1, 2, 3, 5], "weights": [62, 23, 10, 5] } },
+        "unit_cents": { "type": "integer", "rule": { "kind": "copy", "from": "product.price_cents" } },
+        "line_cents": { "type": "integer", "rule": { "kind": "multiply", "left": "unit_cents", "right": "quantity" } }
+      },
+      "foreignKeys": [
+        { "as": "order", "columns": ["order_id"], "table": "orders", "references": ["id"], "minChildren": 1 },
+        { "as": "product", "columns": ["product_id"], "table": "products", "references": ["id"] }
+      ]
+    },
+    "products": {
+      "rows": 24,
+      "primaryKey": ["id"],
+      "unique": [["sku"]],
+      "columns": {
+        "id": { "type": "integer", "rule": { "kind": "sequence", "start": 201 } },
+        "sku": { "type": "text", "rule": { "kind": "template", "pattern": "SP-{id}" } },
+        "title": { "type": "text", "rule": { "kind": "choice", "values": ["Linen notebook", "Stoneware mug", "Oak tray", "Garden shears", "Canvas tote", "Glass carafe", "Wool throw", "Brass clip", "Cedar planter"] } },
+        "price_cents": { "type": "integer", "rule": { "kind": "integer", "min": 450, "max": 16500 } }
+      }
+    }
+  },
+  "scenarios": {
+    "no-orders": {
+      "description": "Customer 1 has no orders",
+      "counts": [{ "table": "orders", "via": "customer", "parent": 1, "count": 0 }]
+    },
+    "whale": {
+      "description": "Customer 2 has 32 orders",
+      "counts": [{ "table": "orders", "via": "customer", "parent": 2, "count": 32 }],
+      "set": [{ "table": "customers", "row": 2, "values": { "tier": "Pro" } }]
+    },
+    "late": {
+      "description": "Order 1001 arrives after its due date",
+      "set": [{ "table": "orders", "row": 1, "values": { "status": "Late" } }]
+    },
+    "cancelled": {
+      "description": "Order 1002 is cancelled",
+      "set": [{ "table": "orders", "row": 2, "values": { "status": "Cancelled" } }]
+    },
+    "unicode": {
+      "description": "Multilingual name and city",
+      "set": [{ "table": "customers", "row": 3, "values": { "name": "林 O’Connor 🌿", "city": "杭州" } }]
+    },
+    "boundary": {
+      "description": "First product costs one cent",
+      "set": [{ "table": "products", "row": 1, "values": { "price_cents": 1 } }, { "table": "items", "row": 1, "links": { "product": 1 } }]
+    }
+  }
+}
