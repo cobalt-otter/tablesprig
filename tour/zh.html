@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111419">
+  <title>TableSprig · 快速上手</title>
+  <meta name="description" content="生成相互关联的顾客和订单测试数据，再给一位顾客分配 32 笔订单。">
+  <link rel="alternate" hreflang="en" href="./">
+  <link rel="alternate" hreflang="zh-Hans" href="zh.html">
+  <link rel="stylesheet" href="tour.css">
+  <script src="tour.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="kicker">
+      <span class="tour">快速上手</span>
+      <span class="category">关系型测试数据</span>
+    </div>
+    <nav aria-label="语言">
+      <a lang="en" hreflang="en" href="./">English</a>
+      <span lang="zh-Hans" aria-current="page">简体中文</span>
+    </nav>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div>
+        <h1>TableSprig</h1>
+        <p>生成相互关联的顾客和订单测试数据，再给一位顾客分配 32 笔订单。</p>
+      </div>
+      <a class="launch" href="../">打开应用 <span aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="walkthrough">
+      <figure>
+        <div class="screen">
+          <video id="demo" width="1920" height="1080" poster="poster.jpg" src="demo.mp4"
+                 controls playsinline preload="none" aria-label="TableSprig · 快速上手">
+            <track kind="captions" srclang="en" label="English" src="en.vtt">
+            <track kind="captions" srclang="zh-Hans" label="简体中文" src="zh.vtt" default>
+          </video>
+          <img src="poster.jpg" width="1920" height="1080" alt="商店结构图连接了顾客、订单、订单明细和商品四张表，下方列出示例顾客。" hidden>
+        </div>
+        <figcaption>
+          <span class="captions"><span aria-hidden="true">CC</span> 简体中文 · 英语</span>
+          <a href="poster.jpg">查看静帧 <span aria-hidden="true">↗</span></a>
+        </figcaption>
+        <p id="unavailable" class="message" tabindex="-1" role="status" hidden>视频无法播放。请参阅各步骤的文字说明。</p>
+        <p id="missing-track" class="message" role="status" hidden>部分字幕无法加载。每个步骤均附有文字说明。</p>
+      </figure>
+
+      <section aria-labelledby="chapters" data-play="从此处播放">
+        <div class="section-heading">
+          <h2 id="chapters">操作步骤</h2>
+          <span class="duration">0:15</span>
+        </div>
+        <ol role="list">
+          <li>
+            <h3 data-start="0.000"><span class="time">0:00</span> 查看表之间的关系</h3>
+            <p>在 <strong>Schema map</strong> 中找到顾客表与订单表的连线。选择 <strong>customers</strong> 表头，浏览 48 条顾客记录。</p>
+          </li>
+          <li>
+            <h3 data-start="2.755"><span class="time">0:02</span> 加入两种边界情况</h3>
+            <p>启用 <strong>Power buyer</strong> 和 <strong>Unicode text</strong>。在顾客表的第三行查看多语言姓名和城市名。</p>
+          </li>
+          <li>
+            <h3 data-start="5.898"><span class="time">0:05</span> 追溯顾客的订单</h3>
+            <p>选择顾客表的第 <strong>2</strong> 行。打开这位顾客的 32 笔订单中的任意一笔，查看关联的订单明细。</p>
+          </li>
+          <li>
+            <h3 data-start="9.859"><span class="time">0:09</span> 比较并导出数据</h3>
+            <p>在 <strong>Compare</strong> 中查看哪些单元格发生了变化。通过 <strong>Export</strong> 下载 JSON、SQLite 脚本或 CSV 压缩包。</p>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>刷新页面会重置工作台。若要重现这批数据，请先保存配置并记下启用的场景。</p>
+    <div>
+      <a href="https://github.com/cobalt-otter/tablesprig">源代码</a>
+      <a href="https://github.com/cobalt-otter/tablesprig/releases/tag/v0.1.0">下载 <span>v0.1.0</span></a>
+    </div>
+  </footer>
+</body>
+</html>

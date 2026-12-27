@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111419">
+  <title>TableSprig · Quick tour</title>
+  <meta name="description" content="Build a test store with linked tables, then give one customer 32 orders.">
+  <link rel="alternate" hreflang="en" href="./">
+  <link rel="alternate" hreflang="zh-Hans" href="zh.html">
+  <link rel="stylesheet" href="tour.css">
+  <script src="tour.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="kicker">
+      <span class="tour">Quick tour</span>
+      <span class="category">Test data</span>
+    </div>
+    <nav aria-label="Language">
+      <span lang="en" aria-current="page">English</span>
+      <a lang="zh-Hans" hreflang="zh-Hans" href="zh.html">简体中文</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div>
+        <h1>TableSprig</h1>
+        <p>Build a test store with linked tables, then give one customer 32 orders.</p>
+      </div>
+      <a class="launch" href="../">Open app <span aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="walkthrough">
+      <figure>
+        <div class="screen">
+          <video id="demo" width="1920" height="1080" poster="poster.jpg" src="demo.mp4"
+                 controls playsinline preload="none" aria-label="TableSprig · Quick tour">
+            <track kind="captions" srclang="en" label="English" src="en.vtt" default>
+            <track kind="captions" srclang="zh-Hans" label="简体中文" src="zh.vtt">
+          </video>
+          <img src="poster.jpg" width="1920" height="1080" alt="The store schema links customers, orders, items and products above a table of sample customers." hidden>
+        </div>
+        <figcaption>
+          <span class="captions"><span aria-hidden="true">CC</span> English · 简体中文</span>
+          <a href="poster.jpg">View still <span aria-hidden="true">↗</span></a>
+        </figcaption>
+        <p id="unavailable" class="message" tabindex="-1" role="status" hidden>Video unavailable. Follow the written steps in Chapters.</p>
+        <p id="missing-track" class="message" role="status" hidden>A caption track is unavailable. Each chapter includes written instructions.</p>
+      </figure>
+
+      <section aria-labelledby="chapters" data-play="Play from">
+        <div class="section-heading">
+          <h2 id="chapters">Chapters</h2>
+          <span class="duration">0:15</span>
+        </div>
+        <ol role="list">
+          <li>
+            <h3 data-start="0.000"><span class="time">0:00</span> Explore the store</h3>
+            <p>In <strong>Schema map</strong>, follow the link from customers to orders. Select the <strong>customers</strong> header to browse all 48 rows.</p>
+          </li>
+          <li>
+            <h3 data-start="2.755"><span class="time">0:02</span> Add two edge cases</h3>
+            <p>Turn on <strong>Power buyer</strong> and <strong>Unicode text</strong>. Check the multilingual name and city in the third customer row.</p>
+          </li>
+          <li>
+            <h3 data-start="5.898"><span class="time">0:05</span> Follow the orders</h3>
+            <p>Select row <strong>2</strong> in customers. Follow one of the 32 order links to see the line items for that order.</p>
+          </li>
+          <li>
+            <h3 data-start="9.859"><span class="time">0:09</span> Compare and export</h3>
+            <p>Open <strong>Compare</strong> to see which cells changed. Use <strong>Export</strong> to download JSON, a SQLite script or a CSV bundle.</p>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>Reloading resets the workbench. Save the specification and record the enabled scenarios to reproduce the data.</p>
+    <div>
+      <a href="https://github.com/cobalt-otter/tablesprig">Source code</a>
+      <a href="https://github.com/cobalt-otter/tablesprig/releases/tag/v0.1.0">Download <span>v0.1.0</span></a>
+    </div>
+  </footer>
+</body>
+</html>
