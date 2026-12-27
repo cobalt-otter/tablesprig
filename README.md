@@ -2,7 +2,7 @@
 
 **Reproducible relational fixtures from a schema and a seed.** Generate a linked dataset for integration tests, exercise edge cases in a browser, and take the same rows into a local SQLite database.
 
-[Open the workbench](https://cobalt-otter.github.io/tablesprig/) · [Offline HTML](https://github.com/cobalt-otter/tablesprig/releases/latest/download/tablesprig.html) · [CLI package](https://github.com/cobalt-otter/tablesprig/releases/latest/download/tablesprig-0.1.0.tgz) · [简体中文](README.zh-CN.md) · [API & schema reference](docs/api.md) · [Contributing](CONTRIBUTING.md)
+[Open the workbench](https://cobalt-otter.github.io/tablesprig/) · [Watch the quick tour](https://cobalt-otter.github.io/tablesprig/tour/) · [Offline HTML](https://github.com/cobalt-otter/tablesprig/releases/latest/download/tablesprig.html) · [CLI package](https://github.com/cobalt-otter/tablesprig/releases/latest/download/tablesprig-0.1.0.tgz) · [简体中文](README.zh-CN.md) · [API & schema reference](docs/api.md) · [Contributing](CONTRIBUTING.md)
 
 [![TableSprig showing the store schema, the power buyer and Unicode scenarios, and linked synthetic customers](docs/workbench.png)](https://cobalt-otter.github.io/tablesprig/)
 

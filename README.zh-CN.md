@@ -2,7 +2,7 @@
 
 **用数据库结构和种子生成可复现的关联测试数据。** 为集成测试准备多表数据，在浏览器里验证边界场景，再把同一批数据写入本地 SQLite 数据库。
 
-[打开工作台](https://cobalt-otter.github.io/tablesprig/) · [离线单文件](https://github.com/cobalt-otter/tablesprig/releases/latest/download/tablesprig.html) · [命令行安装包](https://github.com/cobalt-otter/tablesprig/releases/latest/download/tablesprig-0.1.0.tgz) · [English](README.md) · [API 与结构参考](docs/api.md) · [贡献指南](CONTRIBUTING.md)
+[打开工作台](https://cobalt-otter.github.io/tablesprig/) · [看分段演示](https://cobalt-otter.github.io/tablesprig/tour/zh.html) · [离线单文件](https://github.com/cobalt-otter/tablesprig/releases/latest/download/tablesprig.html) · [命令行安装包](https://github.com/cobalt-otter/tablesprig/releases/latest/download/tablesprig-0.1.0.tgz) · [English](README.md) · [API 与结构参考](docs/api.md) · [贡献指南](CONTRIBUTING.md)
 
 [![TableSprig 工作台展示网店的数据表、关联关系、大客户与多语言场景，以及生成的客户记录](docs/workbench.png)](https://cobalt-otter.github.io/tablesprig/)
 
