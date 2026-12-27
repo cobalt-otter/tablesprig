@@ -1,0 +1,1431 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-dns-prefetch-control" content="off" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#166346" />
+    <meta
+      name="description"
+      content="Explore a relational schema, add edge cases and export deterministic synthetic fixtures. Runs entirely in this tab."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'sha256-hGy9PZVYdbE1vhEUpllP35R/JWKN8g8RILZcbfg8Mo4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
+    />
+    <title>TableSprig · Fixture workbench</title>
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIiBmaWxsPSJub25lIj4KICA8cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIxMSIgZmlsbD0iIzE2NjM0NiIvPgogIDxwYXRoIGQ9Ik0xOS4zIDE4QzEyIDE4IDguNiAxNC44IDguNSA5YzYuMiAwIDEwLjIgMi40IDEwLjggOVoiIGZpbGw9IiNjMmVhOTYiLz4KICA8cGF0aCBkPSJNMjAuNSAxNi44QzIwLjcgOS40IDI1IDYuNSAzMiA2LjVjLS4xIDYuMy0zLjQgMTAuMy0xMS41IDEwLjNaIiBmaWxsPSJ3aGl0ZSIvPgogIDxwYXRoIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBkPSJNMjAgMTZ2NU05IDIxaDIydjEwSDl6TTkgMjZoMjJNMTYgMjF2MTAiLz4KPC9zdmc+Cg==" />
+    <style>* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #1c2925;
+  --muted: #63706c;
+  --line: #dfe5e1;
+  --soft: #f5f7f5;
+  --green: #166346;
+  --hover: #ebf5ef;
+  --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  font:
+    14px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: white;
+  font-synthesis: none;
+}
+body,
+h2,
+h3,
+p,
+dl {
+  margin: 0;
+}
+body {
+  height: 100dvh;
+  min-height: 680px;
+  display: flex;
+  flex-direction: column;
+}
+button,
+input,
+textarea,
+select {
+  color: inherit;
+  font: inherit;
+}
+button,
+a,
+.upload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  font-weight: 550;
+  border-radius: 7px;
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+button:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+button:not(:disabled):hover,
+a:not(.brand):hover {
+  background: var(--soft);
+}
+:focus-visible {
+  outline: 3px solid #398aeb;
+  outline-offset: 2px;
+}
+svg,
+[data-icon],
+.tile,
+.pk,
+.fk,
+.case-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+input,
+select,
+textarea {
+  background: white;
+  border: 1px solid #ced7d2;
+  border-radius: 7px;
+  padding: 8px 11px;
+  min-width: 0;
+}
+input:focus,
+textarea:focus {
+  outline: 2px solid #c3e3d1;
+  border-color: #488964;
+}
+input::placeholder {
+  color: #7c8681;
+}
+h2 {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.25px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+h3 {
+  font-size: 14px;
+  margin: 18px 0 9px;
+}
+small,
+.quiet {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+strong,
+b {
+  font-weight: 620;
+}
+.mono,
+code,
+.num,
+textarea {
+  font-family: var(--mono);
+}
+.mono,
+code,
+.num {
+  font-size: 0.94em;
+}
+.spacer {
+  flex: 1;
+}
+.primary,
+.secondary {
+  min-height: 37px;
+  padding: 0 15px;
+  font-size: 13px;
+  box-shadow: 0 1px 2px #1836210c;
+  white-space: nowrap;
+}
+.primary {
+  background: var(--green);
+  color: white;
+  border: 1px solid #11553c;
+}
+button.primary:not(:disabled):hover {
+  background: #0c4a33;
+}
+.secondary {
+  border: 1px solid #d3dcd6;
+  background: white;
+}
+.square {
+  width: 30px;
+  height: 30px;
+  color: var(--muted);
+}
+.jade {
+  --tone: #137253;
+  --pastel: #e5f5ed;
+  --accent: #23956c;
+}
+.blue {
+  --tone: #3264b7;
+  --pastel: #eaf1ff;
+  --accent: #4e80d6;
+}
+.purple {
+  --tone: #764fae;
+  --pastel: #f2ecff;
+  --accent: #936ace;
+}
+.gold {
+  --tone: #975809;
+  --pastel: #fff3da;
+  --accent: #d79831;
+}
+.red {
+  --tone: #b14440;
+  --pastel: #ffedeb;
+  --accent: #da665c;
+}
+.slate {
+  --tone: #525f69;
+  --pastel: #eef1f4;
+  --accent: #7a8795;
+}
+.top {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 27px 0 24px;
+  flex-shrink: 0;
+}
+.brand {
+  gap: 10px;
+  letter-spacing: -0.9px;
+  font-size: 22px;
+  font-weight: 720;
+}
+.project {
+  display: flex;
+  align-items: center;
+}
+.project:before,
+.github:before {
+  content: "";
+  width: 1px;
+  height: 22px;
+  background: var(--line);
+  margin-right: 13px;
+}
+.select-project {
+  font-size: 14px;
+  padding: 7px 9px;
+  gap: 9px;
+}
+.select-project svg {
+  color: var(--muted);
+}
+.local,
+.github {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 7px 0;
+}
+.local {
+  font-weight: 450;
+}
+.local i {
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  background: #219264;
+  box-shadow: 0 0 0 3px #e9f8ee;
+}
+.github {
+  color: #34433d;
+  gap: 6px;
+}
+.github [data-icon="external"] {
+  color: var(--muted);
+}
+main {
+  display: grid;
+  grid-template-columns: 278px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+aside {
+  border-right: 1px solid var(--line);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  background: #fcfdfc;
+}
+.seed {
+  padding: 24px 21px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.seed h2 {
+  font-size: 16px;
+}
+.seed h2 svg {
+  color: var(--green);
+}
+.seed-heading,
+.cases-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.seed-heading {
+  margin: 20px 0 7px;
+  font-size: 13px;
+  font-weight: 570;
+}
+.text {
+  color: var(--green);
+  font-size: 12px;
+  gap: 5px;
+}
+.text:not(:disabled):hover,
+.link:hover {
+  color: #063f2c;
+  text-decoration: underline;
+}
+#seed {
+  display: block;
+  background: white;
+  resize: none;
+  height: 38px;
+  width: 100%;
+  font-size: 13px;
+}
+#seed.multiline {
+  height: 66px;
+}
+.generate {
+  width: 100%;
+  margin-top: 11px;
+  min-height: 38px;
+}
+.cases {
+  padding: 22px 13px 15px;
+  flex: 1;
+}
+.cases-top {
+  padding: 0 8px 11px;
+}
+.counter,
+.count {
+  color: #5a6861;
+  background: #edf1ed;
+  font-size: 11px;
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-weight: 540;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.case {
+  width: 100%;
+  text-align: left;
+  padding: 11px 7px;
+  gap: 10px;
+  justify-content: start;
+}
+.case-icon {
+  width: 30px;
+  height: 30px;
+  justify-content: center;
+  align-items: center;
+  color: var(--tone);
+  background: var(--pastel);
+  border-radius: 8px;
+}
+.case-copy {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.case strong,
+.case small {
+  display: block;
+  line-height: 1.35;
+}
+.case strong {
+  font-size: 13px;
+  font-weight: 580;
+}
+.case small {
+  margin-top: 3px;
+  font-size: 11.5px;
+}
+.switch {
+  width: 29px;
+  height: 17px;
+  border-radius: 16px;
+  background: #d3dad6;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  flex-shrink: 0;
+}
+.switch:before {
+  content: "";
+  border-radius: 50%;
+  width: 13px;
+  height: 13px;
+  box-shadow: 0 1px 2px #102a1933;
+  background: white;
+}
+.case[aria-checked="true"] .switch {
+  background: var(--green);
+  justify-content: end;
+}
+.side-end {
+  display: grid;
+  gap: 16px;
+  text-align: center;
+  padding: 15px 21px 16px;
+  border-top: 1px solid var(--line);
+}
+.side-end > span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.side-end .mono {
+  margin-left: 4px;
+}
+.toggle-cases {
+  display: none;
+}
+.workspace {
+  display: grid;
+  grid-template-rows: 53px clamp(350px, 46dvh, 610px) minmax(0, 1fr);
+  min-height: 0;
+}
+#toolbar,
+.tabs,
+.metrics,
+.explorer-top,
+.pager,
+.search,
+.sheet-top,
+.compare-seeds,
+.editor-options,
+.actions,
+.dialog-top {
+  display: flex;
+  align-items: center;
+}
+#toolbar {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 0 25px;
+  gap: 12px;
+}
+.tabs {
+  gap: 24px;
+  height: 100%;
+}
+.tabs button {
+  font-size: 13px;
+  font-weight: 540;
+  height: 100%;
+  color: var(--muted);
+  position: relative;
+  border-radius: 0;
+  white-space: nowrap;
+}
+.tabs button[aria-pressed="true"] {
+  color: var(--green);
+  font-weight: 640;
+}
+.tabs button[aria-pressed="true"]:after {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  content: "";
+  height: 2px;
+  background: var(--green);
+}
+.metrics {
+  white-space: nowrap;
+  gap: 9px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.metrics span:nth-child(2):before {
+  content: "·";
+  margin-right: 9px;
+}
+.valid {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #146844;
+  background: var(--hover);
+  border: 1px solid #d8eade;
+  border-radius: 16px;
+  font-size: 11.5px;
+  font-weight: 550;
+  padding: 2px 9px 2px 7px;
+  margin-left: 6px;
+}
+#canvas {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-bottom: 1px solid var(--line);
+}
+.map {
+  background-color: #f6f8f6;
+  background-image: radial-gradient(#d5ded7 0.85px, transparent 1px);
+  background-size: 16px 16px;
+}
+.map-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.map-scroll > div {
+  overflow: hidden;
+}
+.drawing {
+  transform-origin: 0 0;
+  position: relative;
+}
+.wires {
+  position: absolute;
+  inset: 0;
+}
+.wire {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  fill: none;
+}
+.wire circle {
+  fill: white;
+}
+.entity {
+  position: absolute;
+  background: white;
+  border-radius: 11px;
+  box-shadow:
+    0 3px 9px #192d2110,
+    0 1px 2px #192d2108;
+  outline: 1px solid #d7dfd9;
+}
+.entity.selected {
+  outline: 2px solid var(--accent);
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--accent) 10%, transparent),
+    0 4px 10px #192d2112;
+}
+.entity-head {
+  background: color-mix(in srgb, var(--pastel) 75%, white);
+  border-radius: 11px 11px 0 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 17%, white);
+  padding: 0 12px;
+  width: 100%;
+  height: 43px;
+}
+.entity-head:not(:disabled):hover {
+  background: var(--pastel);
+}
+.entity-head strong {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.tile {
+  background: var(--accent);
+  color: white;
+  border-radius: 6px;
+  width: 23px;
+  height: 23px;
+  align-items: center;
+  justify-content: center;
+}
+.entity-head small {
+  color: var(--tone);
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 5px;
+  padding: 1px 6px;
+  background: #ffffffd9;
+}
+.entity-body {
+  padding: 6px 7px 8px;
+}
+.field {
+  display: flex;
+  width: 100%;
+  height: var(--field-height, 26px);
+  justify-content: start;
+  gap: 7px;
+  padding: 0 5px;
+  font-size: 12.5px;
+  font-weight: 450;
+}
+.field span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.field small {
+  margin-left: auto;
+  font: 10.5px var(--mono);
+}
+.pk {
+  color: #b77a1b;
+}
+.fk {
+  color: var(--tone);
+}
+.dot {
+  width: 14px;
+  flex-shrink: 0;
+}
+.dot:before {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: auto;
+  background: #ccd5d0;
+  border-radius: 50%;
+}
+.zoom,
+.legend {
+  position: absolute;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.zoom {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 1px 4px #142c1a0c;
+  left: 21px;
+  gap: 3px;
+}
+.zoom .square:last-child {
+  border-left: 1px solid var(--line);
+  border-radius: 0 7px 7px 0;
+  width: 35px;
+}
+.zoom span {
+  min-width: 38px;
+  text-align: center;
+}
+.legend {
+  right: 25px;
+  gap: 5px;
+  bottom: 20px;
+  background: #f6f8f6e8;
+  padding: 3px;
+}
+.legend .fk {
+  margin-left: 10px;
+}
+#explorer,
+.sheet {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.explorer-top,
+.sheet-top {
+  padding: 0 22px;
+  gap: 12px;
+  flex-shrink: 0;
+  min-height: 59px;
+  border-bottom: 1px solid var(--line);
+}
+.table-chooser {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  min-width: 0;
+  max-width: 240px;
+}
+.table-chooser select {
+  appearance: none;
+  border: none;
+  padding: 6px 22px 6px 25px;
+  font-weight: 640;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 15px;
+  text-overflow: ellipsis;
+}
+.table-chooser svg {
+  position: absolute;
+  pointer-events: none;
+  color: var(--tone);
+}
+.table-chooser svg:last-child {
+  right: 0;
+  color: var(--muted);
+}
+.search {
+  position: relative;
+  min-width: 0;
+}
+.search input {
+  padding: 6px 9px 6px 32px;
+  font-size: 12px;
+  width: 182px;
+}
+.search svg {
+  position: absolute;
+  left: 10px;
+  color: #68766e;
+}
+.pager {
+  gap: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pager span {
+  margin: 0 7px 0 4px;
+}
+.pager button {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+}
+.scroll {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 13px;
+  white-space: nowrap;
+}
+th,
+td {
+  height: 39px;
+  padding: 6px 17px;
+  border-bottom: 1px solid #e8ece9;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 360px;
+}
+th {
+  background: #f7f9f7;
+  height: 35px;
+  font-weight: 540;
+  font-size: 12px;
+  color: #536159;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+th button {
+  font-size: inherit;
+  gap: 6px;
+}
+th .dot {
+  display: none;
+}
+.rows th:first-child,
+.rows td:first-child {
+  color: var(--muted);
+  width: 55px;
+  min-width: 45px;
+  font-size: 12px;
+  text-align: center;
+  border-right: 1px solid #e8ece9;
+  padding: 0;
+}
+.rows td:first-child button {
+  width: 100%;
+  min-height: 36px;
+  font-weight: 400;
+}
+.rows tr[data-row] {
+  cursor: pointer;
+}
+.rows tr[data-row]:hover,
+.highlight {
+  background: #f0f8f3;
+}
+.badge {
+  background: var(--pastel);
+  color: var(--tone);
+  font-size: 11.5px;
+  font-weight: 530;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+em {
+  color: var(--muted);
+  font-style: normal;
+  font-size: 11px;
+}
+.link {
+  color: #275c9f;
+  gap: 4px;
+}
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 42px;
+}
+.sheet {
+  height: 100%;
+}
+.sheet-top label {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sheet-top input {
+  width: 92px;
+  margin-left: 5px;
+}
+.sheet-top small {
+  margin-right: auto;
+}
+.rules-table td {
+  height: 36px;
+  padding-block: 1px;
+}
+.rules-table td:nth-child(4) {
+  font-size: 11px;
+}
+.compare-seeds {
+  background: #f3f8f5;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 10px 22px;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  max-height: 100px;
+  overflow: auto;
+}
+dialog {
+  width: min(475px, 94vw);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+  color: var(--ink);
+  box-shadow: 0 24px 70px #172e2233;
+  max-height: 90dvh;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #13261d55;
+  backdrop-filter: blur(3px);
+}
+dialog.wide {
+  width: min(840px, 95vw);
+}
+.dialog-top,
+.editor-options {
+  justify-content: space-between;
+  gap: 12px;
+}
+.dialog-top {
+  margin-bottom: 15px;
+}
+.dialog-top h2 {
+  font-size: 19px;
+}
+dialog p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 12px 0;
+}
+dialog p:last-child {
+  margin-bottom: 0;
+}
+dialog label:not(.upload) {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  font-size: 13px;
+  font-weight: 550;
+}
+dialog input,
+dialog textarea,
+dialog select {
+  font-weight: 420;
+  width: 100%;
+}
+textarea {
+  resize: vertical;
+  background: var(--soft);
+  height: 46dvh;
+  font-size: 13px;
+}
+textarea.mini {
+  height: 64px;
+}
+.editor-options {
+  border-bottom: 1px solid var(--line);
+}
+.editor-options .tabs {
+  height: 42px;
+}
+.upload {
+  position: relative;
+  font-size: 13px;
+  color: var(--green);
+}
+.upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.upload:focus-within {
+  outline: 2px solid;
+}
+.actions {
+  gap: 12px;
+  justify-content: end;
+  margin-top: 18px;
+}
+#problem:empty {
+  display: none;
+}
+#problem {
+  background: #fff0ea;
+  color: #a33521;
+  padding: 10px;
+  border-radius: 6px;
+}
+#problem.success {
+  color: var(--green);
+  background: var(--hover);
+}
+.option {
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+  gap: 14px;
+  padding: 12px 9px;
+  border-bottom: 1px solid var(--line);
+}
+.option > svg:first-child {
+  color: var(--green);
+}
+.option > svg:last-child {
+  color: var(--muted);
+  margin-left: auto;
+}
+.option small {
+  display: block;
+}
+dl {
+  display: grid;
+  grid-template-columns: minmax(95px, 35%) 1fr;
+  font-size: 13px;
+  gap: 10px;
+}
+dt {
+  color: var(--muted);
+}
+dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  overflow: auto;
+  max-height: 230px;
+}
+.related button {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+#toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  background: #174b37;
+  padding: 10px 17px;
+  border-radius: 9px;
+  font-size: 13px;
+  z-index: 10;
+  opacity: 0;
+  pointer-events: none;
+  max-width: 90vw;
+  overflow-wrap: anywhere;
+}
+#toast.show {
+  opacity: 1;
+}
+#toast.error {
+  background: #9c3525;
+}
+@media (max-height: 820px) {
+  .case {
+    padding-block: 8px;
+  }
+  .seed {
+    padding-block: 17px;
+  }
+  .seed-heading {
+    margin-top: 10px;
+  }
+  .cases {
+    padding-block: 14px;
+  }
+  .side-end {
+    gap: 10px;
+  }
+}
+@media (max-width: 1200px) {
+  main {
+    grid-template-columns: 251px minmax(0, 1fr);
+  }
+  .case {
+    gap: 7px;
+  }
+  .tabs {
+    gap: 18px;
+  }
+  #toolbar,
+  .explorer-top {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 960px) {
+  .metrics > span:not(.valid) {
+    display: none;
+  }
+  .local {
+    display: none;
+  }
+  .github:before {
+    display: none;
+  }
+  .search input {
+    width: 140px;
+  }
+  .count {
+    display: none;
+  }
+}
+@media (max-width: 820px) {
+  body {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .top {
+    height: 58px;
+    padding: 0 14px;
+    gap: 12px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 7px;
+  }
+  .brand img {
+    width: 30px;
+    height: 30px;
+  }
+  .project:before {
+    display: none;
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+  }
+  aside {
+    border-bottom: 1px solid var(--line);
+    border-right: 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .seed {
+    padding: 13px 14px 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    grid-column: span 2;
+    border: 0;
+  }
+  .seed h2 {
+    display: none;
+  }
+  #seed {
+    min-width: 50px;
+    flex: 1;
+  }
+  .seed-heading {
+    margin: 0;
+    gap: 9px;
+  }
+  .generate {
+    margin: 0;
+    width: auto;
+  }
+  .cases {
+    padding: 0;
+  }
+  .case-list {
+    display: none;
+  }
+  .expanded .case-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0 -118px 6px 6px;
+  }
+  .cases-top {
+    justify-content: start;
+    padding: 6px 14px 10px;
+    gap: 10px;
+  }
+  .cases-top h2 {
+    font-size: 13px;
+  }
+  .toggle-cases {
+    display: inline-flex;
+    padding: 6px;
+    order: 1;
+  }
+  .expanded .toggle-cases {
+    transform: rotate(180deg);
+  }
+  .clear {
+    order: 2;
+  }
+  .side-end {
+    display: block;
+    padding: 4px 14px 8px 0;
+    border: none;
+  }
+  .side-end button {
+    min-height: 31px;
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .side-end > span {
+    display: none;
+  }
+  .workspace {
+    grid-template-rows: 46px 336px 410px;
+  }
+  .map-scroll {
+    overscroll-behavior: auto;
+  }
+  .legend {
+    display: none;
+  }
+  .zoom {
+    left: 14px;
+    bottom: 10px;
+  }
+  .tabs {
+    gap: 20px;
+  }
+}
+@media (max-width: 620px) {
+  .top {
+    gap: 7px;
+  }
+  .github,
+  .select-project svg:first-child,
+  .primary [data-icon="down"],
+  .metrics {
+    display: none;
+  }
+  .select-project {
+    font-size: 12px;
+    padding-inline: 4px;
+    gap: 3px;
+  }
+  .top .primary {
+    min-height: 33px;
+    padding: 0 9px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .seed-heading button {
+    font-size: 0;
+    gap: 0;
+    padding: 5px;
+  }
+  .seed-heading button svg {
+    width: 18px;
+    height: 18px;
+  }
+  .expanded .case-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .case {
+    padding-block: 8px;
+  }
+  .cases-top {
+    gap: 4px;
+  }
+  #toolbar .tabs {
+    justify-content: space-around;
+    width: 100%;
+    gap: 5px;
+  }
+  .tabs button {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .explorer-top,
+  .sheet-top {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .sheet-top small {
+    display: none;
+  }
+  .sheet-top .table-chooser {
+    max-width: 40%;
+  }
+  .sheet-top input {
+    width: 73px;
+  }
+  .sheet-top button {
+    padding: 0 10px;
+  }
+  .explorer-top .spacer {
+    display: none;
+  }
+  .explorer-top .table-chooser {
+    max-width: 52%;
+  }
+  .pager {
+    margin-left: auto;
+  }
+  .search {
+    width: 100%;
+    order: 3;
+  }
+  .search input {
+    width: 100%;
+  }
+  dialog {
+    padding: 16px;
+  }
+  .editor-options {
+    flex-wrap: wrap;
+    padding-bottom: 8px;
+  }
+}
+@media (max-width: 380px) {
+  .brand {
+    font-size: 16px;
+    gap: 4px;
+  }
+  .top {
+    padding-inline: 8px;
+    gap: 3px;
+  }
+  .top .primary {
+    padding: 0 6px;
+  }
+  .clear {
+    display: none;
+  }
+  .generate {
+    padding: 0 9px;
+  }
+}
+</style>
+    
+  <!--
+MIT License
+
+Copyright (c) 2026 cobalt-otter
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+</head>
+  <body>
+    <noscript>This workbench requires JavaScript. The TableSprig command line works offline too.</noscript>
+    <header class="top">
+      <a href="" class="brand"
+        ><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIiBmaWxsPSJub25lIj4KICA8cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIxMSIgZmlsbD0iIzE2NjM0NiIvPgogIDxwYXRoIGQ9Ik0xOS4zIDE4QzEyIDE4IDguNiAxNC44IDguNSA5YzYuMiAwIDEwLjIgMi40IDEwLjggOVoiIGZpbGw9IiNjMmVhOTYiLz4KICA8cGF0aCBkPSJNMjAuNSAxNi44QzIwLjcgOS40IDI1IDYuNSAzMiA2LjVjLS4xIDYuMy0zLjQgMTAuMy0xMS41IDEwLjNaIiBmaWxsPSJ3aGl0ZSIvPgogIDxwYXRoIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBkPSJNMjAgMTZ2NU05IDIxaDIydjEwSDl6TTkgMjZoMjJNMTYgMjF2MTAiLz4KPC9zdmc+Cg==" width="36" height="36" alt="" />TableSprig</a
+      >
+      <div class="project" id="project"></div>
+      <div class="spacer"></div>
+      <button data-action="about" class="local" title="How local generation works"><i></i>Local only</button>
+      <a
+        href="https://github.com/cobalt-otter/tablesprig"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="github"
+        aria-label="TableSprig on GitHub"
+        ><span data-icon="code"></span>GitHub<span data-icon="external"></span
+      ></a>
+      <button data-action="export" class="primary">
+        <span data-icon="download"></span>Export<span data-icon="down"></span>
+      </button>
+    </header>
+    <main>
+      <aside id="controls" aria-label="Generator controls"></aside>
+      <div class="workspace">
+        <div id="toolbar"></div>
+        <section id="canvas" aria-label="Schema and rules"></section>
+        <section id="explorer" aria-label="Data explorer"></section>
+      </div>
+    </main>
+    <dialog id="modal" aria-labelledby="modal-title"></dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+  <script>"use strict";(()=>{var Qe={version:1,seed:"orchard-42",tables:{customers:{rows:48,primaryKey:["id"],unique:[["email"]],columns:{id:"integer",name:{type:"text",rule:{kind:"name"}},email:{type:"text",rule:{kind:"email",from:"name"}},city:"text",joined_on:{type:"date",rule:{kind:"date",start:"2024-01-01",end:"2025-03-31"}},tier:{type:"text",rule:{kind:"choice",values:["Standard","Plus","Pro"],weights:[65,25,10]}}}},orders:{rows:128,primaryKey:["id"],columns:{id:{type:"integer",rule:{kind:"sequence",start:1001}},customer_id:"integer",status:{type:"text",rule:{kind:"choice",values:["Delivered","In transit","Cancelled"],weights:[78,16,6]}},placed_on:{type:"date",rule:{kind:"after",from:"customer.joined_on",minDays:0,maxDays:120}},due_on:{type:"date",rule:{kind:"after",from:"placed_on",minDays:5,maxDays:7}},arrived_on:{type:"date",nullable:!0,rule:{kind:"when",from:"status",equals:"Delivered",then:{kind:"after",from:"placed_on",minDays:1,maxDays:5},else:{kind:"when",from:"status",equals:"Late",then:{kind:"after",from:"due_on",minDays:1,maxDays:5},else:{kind:"constant",value:null}}}},total_cents:{type:"integer",rule:{kind:"sum",table:"items",via:"order",column:"line_cents"}}},foreignKeys:[{as:"customer",columns:["customer_id"],table:"customers",references:["id"],skew:1.45}]},items:{rows:360,primaryKey:["order_id","product_id"],columns:{order_id:"integer",product_id:"integer",quantity:{type:"integer",rule:{kind:"choice",values:[1,2,3,5],weights:[62,23,10,5]}},unit_cents:{type:"integer",rule:{kind:"copy",from:"product.price_cents"}},line_cents:{type:"integer",rule:{kind:"multiply",left:"unit_cents",right:"quantity"}}},foreignKeys:[{as:"order",columns:["order_id"],table:"orders",references:["id"],minChildren:1},{as:"product",columns:["product_id"],table:"products",references:["id"]}]},products:{rows:24,primaryKey:["id"],unique:[["sku"]],columns:{id:{type:"integer",rule:{kind:"sequence",start:201}},sku:{type:"text",rule:{kind:"template",pattern:"SP-{id}"}},title:{type:"text",rule:{kind:"choice",values:["Linen notebook","Stoneware mug","Oak tray","Garden shears","Canvas tote","Glass carafe","Wool throw","Brass clip","Cedar planter"]}},price_cents:{type:"integer",rule:{kind:"integer",min:450,max:16500}}}}},scenarios:{"no-orders":{description:"Customer 1 has no orders",counts:[{table:"orders",via:"customer",parent:1,count:0}]},whale:{description:"Customer 2 has 32 orders",counts:[{table:"orders",via:"customer",parent:2,count:32}],set:[{table:"customers",row:2,values:{tier:"Pro"}}]},late:{description:"Order 1001 arrives after its due date",set:[{table:"orders",row:1,values:{status:"Late"}}]},cancelled:{description:"Order 1002 is cancelled",set:[{table:"orders",row:2,values:{status:"Cancelled"}}]},unicode:{description:"Multilingual name and city",set:[{table:"customers",row:3,values:{name:"\u6797 O\u2019Connor \u{1F33F}",city:"\u676D\u5DDE"}}]},boundary:{description:"First product costs one cent",set:[{table:"products",row:1,values:{price_cents:1}},{table:"items",row:1,links:{product:1}}]}}};var vt={version:1,seed:"inbox-17",tables:{teams:{rows:5,primaryKey:["id"],columns:{id:"integer",region:{type:"text",rule:{kind:"choice",values:["Americas","Europe","Asia Pacific"]}},queue:{type:"text",rule:{kind:"template",pattern:"{region} / {#}"}}}},agents:{rows:30,primaryKey:["team_id","badge"],columns:{team_id:"integer",badge:"integer",name:"text",email:{type:"text",rule:{kind:"email",from:"name"}}},foreignKeys:[{as:"team",table:"teams",columns:["team_id"],references:["id"],minChildren:1}]},tickets:{rows:200,primaryKey:["id"],columns:{id:"integer",team_id:{type:"integer",nullable:!0},agent_badge:{type:"integer",nullable:!0},subject:{type:"text",rule:{kind:"choice",values:["Change billing address","Missing confirmation","Export failed","Update subscription","Change delivery date"]}},priority:{type:"text",rule:{kind:"choice",values:["Low","Normal","High","Urgent"],weights:[20,65,12,3]}},opened_at:{type:"timestamp",rule:{kind:"date",start:"2025-01-01T00:00:00Z",end:"2025-08-01T00:00:00Z"}},resolved:"boolean",closed_at:{type:"timestamp",nullable:!0,rule:{kind:"when",from:"resolved",equals:!0,then:{kind:"after",from:"opened_at",minDays:1,maxDays:8},else:{kind:"constant",value:null}}}},foreignKeys:[{as:"assignee",table:"agents",columns:["team_id","agent_badge"],references:["team_id","badge"],nullRate:.12,skew:2}]},replies:{rows:480,primaryKey:["id"],columns:{id:"integer",ticket_id:"integer",sent_at:{type:"timestamp",rule:{kind:"copy",from:"ticket.opened_at"}},channel:{type:"text",rule:{kind:"choice",values:["Email","Chat","Phone"]}},body:{type:"text",rule:{kind:"template",pattern:"Re: {ticket.subject} (ref. {ticket_id}/{id})"}}},foreignKeys:[{as:"ticket",table:"tickets",columns:["ticket_id"],references:["id"]}]}},scenarios:{unassigned:{description:"First ticket has no owner",set:[{table:"tickets",row:1,links:{assignee:null},values:{resolved:!1}}]},escalation:{description:"Ticket 2 has 20 replies",counts:[{table:"replies",via:"ticket",parent:2,count:20}],set:[{table:"tickets",row:2,values:{priority:"Urgent"}}]},quiet:{description:"Ticket 3 has no replies",counts:[{table:"replies",via:"ticket",parent:3,count:0}]}}};var we=class extends Error{constructor(s,t){super(s+": "+t);this.path=s;this.name="SprigError"}path};function f(e,n,s){if(!e)throw new we(n,s)}function X(e,n){f(e!==null&&typeof e=="object"&&!Array.isArray(e)&&[Object.prototype,null].includes(Object.getPrototypeOf(e)),n,"expected an object")}function D(e,n,s){X(e,s);for(let t of Object.keys(e))f(n.includes(t),s+"."+t,"unknown field")}function L(e,n,s,t){f(Number.isSafeInteger(e)&&Number(e)>=n&&Number(e)<=s,t,"expected an integer in ["+n+", "+s+"]")}function F(e,n){f(typeof e=="string"&&e.length<=4096&&!/[\u0000\uD800-\uDFFF]/u.test(e),n,"expected valid Unicode text of up to 4096 characters without NUL")}function R(e,n){f(typeof e=="string"&&/^[A-Za-z_][A-Za-z_0-9]{0,62}$/.test(e)&&!/^sqlite_/i.test(e)&&!(e in Object.prototype),n,"expected a safe identifier (1\u201363 ASCII letters, digits or underscores, no leading digit, sqlite_ or Object names)")}var O=e=>typeof e=="string"?{type:e}:e,B=e=>[...e.primaryKey?[e.primaryKey]:[],...e.unique??[]],xt=(e,n)=>e.length===n.length&&e.every((s,t)=>n[t]===s),ee=(e,n)=>Object.hasOwn(e,n);function qe(e,n){if(typeof e!="string")return!1;let s=n==="date";if(!(s?/^\d{4}-\d\d-\d\d$/:/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{3})?Z$/).test(e))return!1;let t=Date.parse(e);if(!Number.isFinite(t))return!1;let r=new Date(t).toISOString();return e===(s?r.slice(0,10):e.length===20?r.replace(".000Z","Z"):r)}function ae(e,n,s){if(e===null)return f(n.nullable,s,"NULL is not allowed");if(n.type==="text")return F(e,s);let t=n.type==="integer"?Number.isSafeInteger(e):n.type==="real"?typeof e=="number"&&Number.isFinite(e):n.type==="boolean"?typeof e=="boolean":qe(e,n.type);f(t,s,"expected a valid "+n.type+" value")}function Ze(e,n){let s=[],t=new Map([...e].map(([r,o])=>[r,new Set(o)]));for(;t.size;){let r=[...t].filter(([,o])=>!o.size).map(([o])=>o);f(r.length,n,"cycle or unresolved dependency involving "+[...t.keys()].slice(0,8).join(", "));for(let o of r){s.push(o),t.delete(o);for(let a of t.values())a.delete(o)}}return s}var te=["integer","real"],Ye=["date","timestamp"],$t=[...te,...Ye,"boolean","text"],ie=Number.MAX_SAFE_INTEGER,ne={rows:1e6,cells:8e6,tables:128,columns:256};function P(e,n,s=0,t=1e4){f(Array.isArray(e)&&e.length>=s&&e.length<=t,n,"expected an array with "+s+"\u2013"+t+" items")}function le(e,n,s,t){f(Number.isFinite(e)&&e>=n&&e<=s,t,"expected number in ["+n+", "+s+"]")}function Mt(e,n,s){let t=Object.keys(e);P(t,s,1,n);for(let r of t)R(r,s+"."+r);f(new Set(t.map(r=>r.toLowerCase())).size===t.length,s,"case-insensitive name collision")}function Ae(e,n,s){P(n,s,1,ne.columns),f(new Set(n).size===n.length,s,"repeated column");for(let t of n)R(t,s),f(ee(e.columns,t),s,"unknown column "+t)}function Wt(e,n){D(e,["rows","columns","primaryKey","unique","foreignKeys"],n),L(e.rows,0,ne.rows,n+".rows"),X(e.columns,n+".columns"),Mt(e.columns,ne.columns,n+".columns");for(let[s,t]of Object.entries(e.columns)){let r=n+"."+s,o=O(t);D(o,["type","nullable","nullRate","rule"],r),f($t.includes(o.type),r,"unsupported type, choose "+$t.join(", ")),o.nullable!==void 0&&f(typeof o.nullable=="boolean",r,"nullable must be boolean"),o.nullRate!==void 0&&(f(o.nullable,r,"nullRate requires nullable"),le(o.nullRate,0,1,r+".nullRate"))}if(e.primaryKey!==void 0){Ae(e,e.primaryKey,n+".primaryKey");for(let s of e.primaryKey)f(!O(e.columns[s]).nullable,n+"."+s,"primary key must be required")}if(e.unique!==void 0){P(e.unique,n+".unique",0,128);for(let s of e.unique)Ae(e,s,n+".unique")}e.foreignKeys!==void 0&&P(e.foreignKeys,n+".foreignKeys",0,128)}function Xt(e,n,s,t,r,o){let a=n+".foreignKeys";D(t,["as","columns","table","references","skew","nullRate","minChildren","weights"],a),R(t.as,a+".as"),f(!o.has(t.as),a,"duplicate alias "+t.as),o.add(t.as),R(t.table,a+".table");let i=e.tables[t.table];f(i,a,"unknown parent "+t.table),Ae(s,t.columns,a+".columns"),Ae(i,t.references,a+".references"),f(t.columns.length===t.references.length&&B(i).some(l=>xt(l,t.references)),a,"reference a complete primary or unique key in declared order");for(let[l,u]of t.columns.entries()){let p=O(s.columns[u]),m=O(i.columns[t.references[l]]);f(!r.has(u),a,"overlapping foreign keys at "+u),r.add(u),f(p.type===m.type&&!m.nullable,a,u+" requires a matching type and required parent column"),f(p.rule===void 0&&p.nullRate===void 0,a,"use relationship settings for "+u)}if(t.weights!==void 0){f(t.skew===void 0,a,"choose weights or skew"),P(t.weights,a+".weights",i.rows,i.rows);for(let l of t.weights)le(l,0,1e9,a+".weights");f(t.weights.some(l=>l>0),a,"a positive parent weight is required")}t.minChildren!==void 0&&L(t.minChildren,0,ne.rows,a+".minChildren"),t.skew!==void 0&&le(t.skew,.1,10,a+".skew"),t.nullRate!==void 0&&(le(t.nullRate,0,1,a+".nullRate"),f(t.columns.every(l=>O(s.columns[l]).nullable),a,"nullRate requires all foreign key columns to be nullable"))}function Xe(e,n,s,t){F(s,t);let r=s.split("."),o=r.pop();R(o,t);let a=r.length?e.tables[n].foreignKeys?.find(u=>u.as===r[0]):void 0;f(!r.length||r.length===1&&a,t,"unknown relationship in "+s);let i=a?.table??n,l=e.tables[i].columns[o];return f(l,t,"unknown column "+s),{name:i,key:o,fk:a,col:O(l)}}function We(e,n,s,t,r,o,a=0){f(a<=8,o,"rule nesting exceeds 8"),X(t,o);let i=(...p)=>D(t,["kind",...p],o),l=(...p)=>f(p.includes(s.type),o,t.kind+" expects "+p.join(" or ")),u=(p,m)=>{let d=Xe(e,n,p,o);return r.add(d.name+"."+d.key),f(!m||m.includes(d.col.type),o,"incompatible type for "+p),d.col};switch(t.kind){case"sequence":i("start","step"),l(...te),t.start!==void 0&&L(t.start,-ie,ie,o),t.step!==void 0&&L(t.step,-ie,ie,o);break;case"integer":i("min","max"),l(...te),L(t.min,-ie,ie,o),L(t.max,t.min,ie,o),f(Number.isSafeInteger(t.max-t.min+1),o,"integer range too wide");break;case"real":i("min","max","precision"),l("real"),le(t.min,-1e12,1e12,o),le(t.max,t.min,1e12,o),t.precision!==void 0&&L(t.precision,0,8,o);break;case"choice":i("values","weights"),P(t.values,o+".values",1);for(let p of t.values)ae(p,s,o+".values");if(t.weights!==void 0){P(t.weights,o+".weights",t.values.length,t.values.length);for(let p of t.weights)le(p,0,1e9,o+".weights");f(t.weights.some(p=>p>0),o,"at least one weight must be positive")}break;case"constant":i("value"),ae(t.value,s,o);break;case"name":i(),l("text");break;case"email":i("from"),l("text"),t.from!==void 0&&u(t.from,["text"]);break;case"template":{i("pattern"),l("text"),F(t.pattern,o);let p=t.pattern.replace(/\{([^{}]+)\}/g,(m,d)=>(d!=="#"&&u(d),""));f(!/[{}]/.test(p),o,"unmatched or empty template braces");break}case"date":i("start","end"),l(...Ye),f(qe(t.start,s.type)&&qe(t.end,s.type)&&Date.parse(t.start)<=Date.parse(t.end),o,"expected ordered ISO "+s.type+" bounds");break;case"after":i("from","minDays","maxDays"),l(...Ye),u(t.from,[s.type]),L(t.minDays,0,365e4,o),L(t.maxDays,t.minDays,365e4,o);break;case"copy":i("from"),u(t.from,[s.type]);break;case"multiply":i("left","right"),l(...te),u(t.left,te),u(t.right,te);break;case"sum":{i("table","via","column"),l(...te),R(t.table,o),R(t.column,o),R(t.via,o);let p=e.tables[t.table];f(p?.foreignKeys?.some(m=>m.as===t.via&&m.table===n),o,"unknown child relationship "+t.table+"."+t.via),f(p.columns[t.column]&&te.includes(O(p.columns[t.column]).type),o,"sum requires a numeric child column"),r.add(t.table+"."+t.column);break}case"when":i("from","equals","then","else"),ae(t.equals,{...u(t.from),nullable:!0},o),We(e,n,s,t.then,r,o+".then",a+1),We(e,n,s,t.else,r,o+".else",a+1);break;default:f(!1,o,"unknown rule kind")}}function en(e){if(e.scenarios!==void 0){X(e.scenarios,"scenarios");for(let[n,s]of Object.entries(e.scenarios)){let t="scenarios."+n;f(/^[a-zA-Z][a-zA-Z0-9_-]{0,62}$/.test(n)&&!(n in Object.prototype),t,"invalid scenario name"),D(s,["description","set","counts"],t),F(s.description,t+".description"),s.set!==void 0&&P(s.set,t+".set",1),s.counts!==void 0&&P(s.counts,t+".counts",1),f(s.set||s.counts,t,"provide set or counts");for(let r of s.set??[]){D(r,["table","row","values","links"],t),R(r.table,t);let o=e.tables[r.table];f(o,t,"unknown table "+r.table),L(r.row,1,o.rows,t+".row"),r.values!==void 0&&X(r.values,t+".values"),r.links!==void 0&&X(r.links,t+".links"),f(Object.keys(r.values??{}).length||Object.keys(r.links??{}).length,t,"empty row override");for(let[a,i]of Object.entries(r.values??{})){R(a,t),f(o.columns[a]&&!o.foreignKeys?.some(u=>u.columns.includes(a)),t,"unknown column or use links for "+a);let l=O(o.columns[a]);f(!l.rule||!["sum","after","multiply","copy","when","template","email"].includes(l.rule.kind),t,"override the inputs to derived column "+a),ae(i,l,t+"."+a)}for(let[a,i]of Object.entries(r.links??{})){let l=o.foreignKeys?.find(u=>u.as===a);f(l,t,"unknown relationship "+a),i===null?f(l.columns.every(u=>O(o.columns[u]).nullable),t,"required relationship "+a):L(i,1,e.tables[l.table].rows,t+"."+a)}}for(let r of s.counts??[]){D(r,["table","via","parent","count"],t),R(r.table,t);let o=e.tables[r.table],a=o?.foreignKeys?.find(i=>i.as===r.via);f(a,t,"unknown relationship "+r.table+"."+r.via),L(r.parent,1,e.tables[a.table].rows,t+".parent"),L(r.count,0,o.rows,t+".count")}}}}function et(e){D(e,["version","tables","seed","scenarios"],"schema");let n=e;f(n.version===1,"version","expected 1"),n.seed!==void 0&&F(n.seed,"seed"),X(n.tables,"tables"),Mt(n.tables,ne.tables,"tables");let s=new Map,t=new Map,r=0,o=0,a=0;for(let[i,l]of Object.entries(n.tables)){Wt(l,i),r+=l.rows;let u=Object.keys(l.columns).length;a+=u,o+=u*l.rows}f(r<=ne.rows&&o<=ne.cells&&a<=2048,"schema","exceeds 1M rows, 8M cells or 2048 columns in total");for(let[i,l]of Object.entries(n.tables)){let u=new Set,p=new Set;for(let m of l.foreignKeys??[])Xt(n,i,l,m,u,p);s.set(i,new Set(l.foreignKeys?.map(m=>m.table)))}for(let[i,l]of Object.entries(n.tables))for(let[u,p]of Object.entries(l.columns)){let m=i+"."+u,d=O(p),c=new Set,g=l.foreignKeys?.find(y=>y.columns.includes(u));g&&c.add(g.table+"."+g.references[g.columns.indexOf(u)]),d.rule!==void 0&&We(n,i,d,d.rule,c,m+".rule"),t.set(m,c)}return en(n),{schema:n,order:Ze(s,"foreignKeys"),fields:Ze(t,"rules")}}function I(e){return et(e).schema}function ce(e,n){let s=2166136261,t=e.length+":"+e+n;for(let r=0;r<t.length;r++)s=Math.imul(s^t.charCodeAt(r),16777619);return(r,o=0)=>{let a=s+Math.imul(r+1,2654435761)+Math.imul(o,2246822519);return a=Math.imul(a^a>>>16,2146121005),a=Math.imul(a^a>>>15,2221713035),((a^a>>>16)>>>0)/4294967296}}function St(e,n,s){let t=ce(n,s);for(let r=e.length-1;r>0;r--){let o=Math.floor(t(r)*(r+1));[e[r],e[o]]=[e[o],e[r]]}return e}function Ie(e){let n=0,s=Float64Array.from(e,t=>n+=t);for(let t=0;t<s.length;++t)s[t]/=n;return t=>{let r=0,o=s.length-1;for(;r<o;){let a=r+o>>>1;s[a]<=t?r=a+1:o=a}return r}}function tt(e,n,s,t){e.has(n)||e.set(n,new Map);let r=e.get(n);f(!r.has(s)||t===r.get(s),n,"conflicting scenarios at row "+(s+1)),r.set(s,t)}function Tt(e,n){D(n,["seed","scenarios"],"options"),n.seed!==void 0&&F(n.seed,"options.seed"),n.scenarios!==void 0&&f(Array.isArray(n.scenarios),"options.scenarios","expected a list");let s=[...new Set(n.scenarios)].sort(),t=new Map,r=new Map,o=new Map;for(let a of s){F(a,"scenario"),f(e.scenarios&&ee(e.scenarios,a),"scenario","unknown scenario "+a);let i=e.scenarios[a];for(let l of i.set??[]){for(let[u,p]of Object.entries(l.values??{}))tt(t,l.table+"."+u,l.row-1,p);for(let[u,p]of Object.entries(l.links??{}))tt(r,l.table+"."+u,l.row-1,p===null?-1:p-1)}for(let l of i.counts??[])tt(o,l.table+"."+l.via,l.parent-1,l.count)}return{seed:n.seed??e.seed??"sprig",scenarios:s,values:t,links:r,counts:o}}function tn(e,n,s,t,r){let o=s+"."+r.as,a=new Int32Array(t.rows).fill(-2),i=new Map(n.counts.get(o)),l=r.minChildren??0,u=new Map;for(let w of i.values())f(w>=l,o,"exact count is less than minChildren");for(let[w,x]of n.links.get(o)??[])a[w]=x,u.set(x,(u.get(x)??0)+1),i.has(x)&&i.set(x,i.get(x)-1);let p=ce(n.seed,"fk:"+o),m=r.columns.every(w=>O(t.columns[w]).nullable),d=r.nullRate??(m?.1:0),c=Array.from(a.keys()).filter(w=>a[w]===-2);(i.size||l)&&St(c,n.seed,"count:"+o);for(let[w,x]of[...i].sort(([j],[V])=>j-V)){f(x>=0&&x<=c.length,o,"exact counts conflict with pinned rows or exceed available rows");for(let j=0;j<x;j++)a[c.pop()]=w}let g=e.tables[r.table].rows;if(l)for(let w=0;w<g;w++){if(i.has(w))continue;let x=l-(u.get(w)??0);f(x<=c.length,o,"not enough rows to meet minChildren");for(let j=0;j<x;j++)a[c.pop()]=w}let y=i.size||r.weights?Array.from({length:g},(w,x)=>x).filter(w=>!i.has(w)&&(!r.weights||r.weights[w]>0)):void 0,b=y?.length??g,h=r.weights&&b?Ie(y.map(w=>r.weights[w])):w=>Math.min(b-1,Math.floor(b*w**(r.skew??1)));for(let w of c)m&&(!b&&d>0||p(w,1)<d)?a[w]=-1:f(b,o,"no eligible parent for required relationship (check counts or empty parent)");return{indexes:a,pool:y,size:b,random:p,draw:h}}function nn(e,n,s,t,r){let o=e.foreignKeys??[];if(!o.length)return;let a=o.map(u=>tn(s,t,n,e,u));o.forEach((u,p)=>r.set(n+"."+u.as,a[p].indexes));let i=B(e).flatMap(u=>{let p=o.map((m,d)=>d).filter(m=>o[m].columns.every(d=>u.includes(d)));return p.reduce((m,d)=>m+o[d].columns.length,0)===u.length?[{js:p,seen:new Set}]:[]}),l=Array.from({length:e.rows},(u,p)=>p);if(i.length){let u=l.map(p=>a.filter(m=>m.indexes[p]===-2).length);l.sort((p,m)=>u[p]-u[m])}for(let u of l){let p=a.filter(c=>c.indexes[u]===-2),m=p.reduce((c,g)=>c*g.size,1),d=!1;for(let c=0;c<48+Math.min(1e5,m);c++){let g=c-48;for(let b of p){let h=b.size,w=c<48?b.draw(b.random(u,c+2)):(g%h+Math.floor(h*b.random(u)))%h;b.indexes[u]=b.pool?b.pool[w]:w,g=Math.floor(g/h)}let y=i.map(({js:b})=>{let h=b.map(w=>a[w].indexes[u]);return h.includes(-1)?null:h.join(",")});if(y.every((b,h)=>b===null||!i[h].seen.has(b))){y.forEach((b,h)=>{b!==null&&i[h].seen.add(b)}),d=!0;break}if(!p.length)break}f(d,n+" row "+(u+1),"cannot allocate unique foreign key tuple within search limit; check cardinalities and pinned links")}}function jt(e,n){let s=new Map;for(let[t,r]of Object.entries(e.tables))nn(r,t,e,n,s);return s}var Ot=["Maya","Theo","Ari","Zoe","Luca","Iris","Amal","Sof\xEDa","Hana","Noah","Mei","Idris","Anika","Jin","Omar","Kai"],Et=["Chen","Silva","Patel","Bennett","Kim","Martin","Sato","Nguyen","M\xFCller","Jones","Okafor","Rossi","Costa","Lin","Garc\xEDa","Dubois"],sn=["Lisbon","Montr\xE9al","Seoul","S\xE3o Paulo","Taipei","Melbourne","Cairo","Helsinki"],nt=864e5;function st(e,n){let s=new Date(e).toISOString();return n.type==="date"?s.slice(0,10):s}function on(e,n,s){let t=B(e).some(o=>o.includes(n));if(s.type==="boolean")return{kind:"choice",values:[!0,!1]};if(s.type==="integer")return t||/^id$/i.test(n)?{kind:"sequence"}:{kind:"integer",min:1,max:1e3};if(s.type==="real")return t?{kind:"sequence"}:{kind:"real",min:0,max:500};if(s.type==="text"&&/^e_?mail$/i.test(n))return{kind:"email"};if(s.type==="text"&&!t&&/^(full_?)?name$/i.test(n))return{kind:"name"};if(s.type==="text"&&!t&&/^city$/i.test(n))return{kind:"choice",values:sn};if(s.type==="text")return{kind:"template",pattern:n+"-{#}"};let r=s.type==="date"?"":"T00:00:00Z";return{kind:"date",start:"2024-01-01"+r,end:"2026-01-01"+r}}function ot(e,n,s,t,r,o,a=""){let i=s+"."+t,l=a?"when:"+a+":"+i:"value:"+i,u=ce(e.seed,l);function p(d){if(d<=4294967296)return b=>Math.floor(u(b)*d);let g=ce(e.seed,"wide:"+l),y=BigInt(d);return b=>{let h=BigInt(u(b)*4294967296)<<32n|BigInt(g(b)*4294967296);return Number(h*y>>64n)}}function m(d){let c=Xe(e.schema,s,d,i),g=e.tables[c.name],y=c.fk&&n.get(s+"."+c.fk.as);return y?b=>g[y[b]]?.[c.key]??null:b=>g[b][c.key]}switch(o.kind){case"sequence":{let d=BigInt(o.start??1),c=BigInt(o.step??1);return g=>{let y=Number(d+c*BigInt(g));return f(Number.isSafeInteger(y),i+" row "+(g+1),"sequence exceeds the safe integer range"),y}}case"integer":{let d=p(o.max-o.min+1);return c=>o.min+d(c)}case"real":return d=>Math.max(o.min,Math.min(o.max,Number((o.min+u(d)*(o.max-o.min)).toFixed(o.precision??2))));case"choice":{if(!o.weights)return c=>o.values[Math.floor(u(c)*o.values.length)];let d=Ie(o.weights);return c=>o.values[d(u(c))]}case"name":return d=>Ot[Math.floor(u(d)*Ot.length)]+" "+Et[Math.floor(u(d,1)*Et.length)];case"constant":return()=>o.value;case"email":{let d=o.from&&m(o.from);return c=>(String(d&&d(c)||"user").normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,".").slice(0,48).replace(/^\.|\.$/g,"")||"user")+"+"+(c+1)+"@example.test"}case"copy":return m(o.from);case"template":{let d=o.pattern.split(/\{([^{}]+)\}/).map((c,g)=>g%2===0?()=>c:c==="#"?y=>y+1:m(c));return c=>d.map(g=>g(c)).join("")}case"date":{let d=Date.parse(o.start),c=r.type==="date"?nt:1,g=p((Date.parse(o.end)-d)/c+1);return y=>st(d+c*g(y),r)}case"after":{let d=m(o.from);return c=>{let g=d(c);if(g===null)return null;let y=o.minDays+Math.floor(u(c)*(o.maxDays-o.minDays+1));return st(Date.parse(String(g))+nt*y,r)}}case"multiply":{let d=m(o.left),c=m(o.right);return g=>{let y=d(g),b=c(g);return y===null||b===null?null:Number(y)*Number(b)}}case"sum":{let d=n.get(o.table+"."+o.via),c=new Float64Array(e.tables[s].length);return e.tables[o.table].forEach((g,y)=>{let b=d[y];if(b>=0){let h=Number(g[o.column]),w=c[b]+h;c[b]=r.type==="integer"&&(!Number.isSafeInteger(h)||!Number.isSafeInteger(w))?NaN:w}}),g=>(f(r.type!=="integer"||Number.isSafeInteger(c[g]),i+" row "+(g+1),"unsafe or fractional intermediate sum"),c[g])}case"when":{let d=m(o.from),c,g;return y=>d(y)===o.equals?(c??=ot(e,n,s,t,r,o.then,a+"T"),c(y)):(g??=ot(e,n,s,t,r,o.else,a+"F"),g(y))}}}function rn(e){for(let n of e.order){let s=e.schema.tables[n];for(let t of B(s)){let r=new Map;e.tables[n].forEach((o,a)=>{let i=t.map(u=>o[u]);if(i.includes(null))return;let l=JSON.stringify(i);f(!r.has(l),n+"("+t.join(", ")+")","duplicate key at rows "+((r.get(l)??0)+1)+" and "+(a+1)+"; widen the domain or use sequence / {#}"),r.set(l,a)})}}}function Ke(e,n={}){let{schema:s,order:t,fields:r}=et(e),o=Tt(s,n),a=jt(s,o),i={},l={schema:s,seed:o.seed,scenarios:o.scenarios,order:t,tables:i};for(let p of t){let m=s.tables[p],d=Object.fromEntries(Object.keys(m.columns).map(c=>[c,null]));i[p]=Array.from({length:m.rows},()=>({...d}))}let u=0;for(let p of r){let[m,d]=p.split("."),c=s.tables[m],g=O(c.columns[d]),y=c.foreignKeys?.find(C=>C.columns.includes(d)),b=o.values.get(p),h=g.nullRate??(g.nullable&&!g.rule?.1:0),w=ce(l.seed,"null:"+p),x;if(y){let C=a.get(m+"."+y.as),A=y.references[y.columns.indexOf(d)];x=N=>i[y.table][C[N]]?.[A]??null}else!g.rule&&(g.type==="date"||g.type==="timestamp")&&B(c).some(C=>C.includes(d))?x=C=>st(Date.UTC(2024,0,1)+C*nt,g):x=ot(l,a,m,d,g,g.rule??on(c,d,g));let j=g.rule?.kind??(g.type==="boolean"?"choice":""),Z=!y&&B(c).some(C=>C.length===1&&C[0]===d)&&["integer","choice","date","name","real"].includes(j)?new Set(b?.values()):void 0;i[m].forEach((C,A)=>{let N=b?.has(A)?b.get(A):!y&&h>0&&w(A)<h?null:x(A);if(Z&&!b?.has(A)){for(let ge=1;ge<=256&&N!==null&&Z.has(N);ge++)N=x(A+ge*c.rows);N!==null&&Z.add(N)}ae(N,g,p+" row "+(A+1)),typeof N=="string"&&(u+=N.length,f(u<=128e6,p,"generated text exceeds 128M character budget")),C[d]=Object.is(N,-0)?0:N})}return rn(l),l}function an(e){f(typeof e=="string"&&e.length<=2e6,"SQL","expected up to 2M characters");let n=/\s+|--[^\n]*|\/\*[\s\S]*?\*\/|[A-Za-z_][A-Za-z_0-9]*|[0-9]+|"[^"]*"|\x60[^\x60]*\x60|\[[^\]]*\]|[(),;]|./gy,s=[],t=1;for(let r of e.matchAll(n)){let o=r[0];/^\s|^--|^\/\*/.test(o)||s.push({raw:o,line:t}),t+=o.split(`
+`).length-1,f(s.length<=1e5,"SQL","too many tokens")}return s}var ln=new Map([["INT","integer"],["INTEGER","integer"],["BIGINT","integer"],["SMALLINT","integer"],["REAL","real"],["FLOAT","real"],["DOUBLE","real"],["TEXT","text"],["VARCHAR","text"],["CHAR","text"],["DATE","date"],["TIMESTAMP","timestamp"],["DATETIME","timestamp"],["BOOLEAN","boolean"],["BOOL","boolean"]]);function rt(e,n=10){L(n,0,1e6,"rows");let s=an(e),t=0,r={version:1,tables:{}},o=()=>"SQL line "+(s[t]?.line??s.at(-1)?.line??1),a=m=>{throw new we(o(),m+" near "+(s[t]?.raw.slice(0,50)??"end of input"))};function i(m){return s[t]?.raw.toUpperCase()!==m?!1:(t++,!0)}function l(m){i(m)||a("expected "+m)}function u(){let m=s[t]?.raw??a("expected identifier"),d=/^["\x60\[]/.test(m)?m.slice(1,-1):m;return R(d,o()),t++,d}function p(){l("(");let m=[u()];for(;i(",");)m.push(u());return l(")"),m}for(;t<s.length;){l("CREATE"),l("TABLE"),i("IF")&&(l("NOT"),l("EXISTS"));let m=u();f(!ee(r.tables,m),o(),"duplicate table "+m);let d={rows:n,columns:{}};r.tables[m]=d;let c=h=>{d.primaryKey&&a("multiple primary keys"),d.primaryKey=h},g=h=>(d.unique??=[]).push(h),y=h=>{let w=u(),x=s[t]?.raw==="("?p():[],j={as:h[0],columns:h,table:w,references:x};(d.foreignKeys??=[]).push(j)},b=new Map;l("(");do if(i("CONSTRAINT")&&u(),i("PRIMARY"))l("KEY"),c(p());else if(i("UNIQUE"))g(p());else if(i("FOREIGN")){l("KEY");let h=p();l("REFERENCES"),y(h)}else{s[t]?.raw.toUpperCase()==="CHECK"&&a("CHECK expressions are unsupported");let h=u();ee(d.columns,h)&&a("duplicate column "+h);let w=s[t]?.raw.toUpperCase(),x=ln.get(w)??a("unsupported type");b.set(h,w),t++,["VARCHAR","CHAR"].includes(w)&&i("(")&&(/^[1-9]\d*$/.test(s[t]?.raw??"")||a("expected positive length"),t++,l(")"));let j={type:x,nullable:!0};d.columns[h]=j;let V=!1;for(;;)if(i("PRIMARY"))l("KEY"),c([h]),i("AUTOINCREMENT")&&w!=="INTEGER"&&a("AUTOINCREMENT requires INTEGER PRIMARY KEY");else if(i("UNIQUE"))g([h]);else if(i("REFERENCES"))y([h]);else if(i("CHECK"))j.type!=="integer"&&a("only integer boolean CHECK is supported"),l("("),u()!==h&&a("CHECK must refer to its own column"),l("IN"),l("("),l("0"),l(","),l("1"),l(")"),l(")"),j.type="boolean";else if(i("NOT"))V&&a("duplicate nullability"),l("NULL"),j.nullable=!1,V=!0;else if(i("NULL"))V&&a("duplicate nullability"),V=!0;else break}while(i(","));if(l(")"),i("STRICT"))for(let h of b.values())["INT","INTEGER","REAL","TEXT"].includes(h)||a("unsupported STRICT type "+h);for(let h of d.primaryKey??[])f(ee(d.columns,h),o(),"unknown primary key column "+h),O(d.columns[h]).nullable=!1;t<s.length&&l(";")}for(let m of Object.values(r.tables))for(let d of m.foreignKeys??[])d.references.length||(d.references=r.tables[d.table]?.primaryKey?.slice()??[]);return I(r)}function Te(e){return R(e,"SQL identifier"),'"'+e+'"'}function Se(e){return"("+e.map(Te).join(", ")+")"}function cn(e){return e===null?"NULL":typeof e=="string"?(f(!e.includes("\0"),"SQL","NUL is unsupported"),"'"+e.replaceAll("'","''")+"'"):(f(typeof e=="boolean"||Number.isFinite(e),"SQL","expected a finite scalar"),String(Number(e)))}function un(e,n){let s=Object.entries(n.columns).map(([t,r])=>{let o=O(r),a=Te(t),i=o.type==="integer"||o.type==="boolean"?"INTEGER":o.type==="real"?"REAL":"TEXT";return a+" "+i+(o.nullable?"":" NOT NULL")+(o.type==="boolean"?" CHECK ("+a+" IN (0, 1))":"")});n.primaryKey&&s.push("PRIMARY KEY "+Se(n.primaryKey));for(let t of n.unique??[])s.push("UNIQUE "+Se(t));for(let t of n.foreignKeys??[])s.push("FOREIGN KEY "+Se(t.columns)+" REFERENCES "+Te(t.table)+" "+Se(t.references));return"CREATE TABLE "+Te(e)+` (
+  `+s.join(`,
+  `)+`
+) STRICT;`}function dn(e,n){return"INSERT INTO "+Te(e)+" "+Se(n)+" VALUES "}function at(e,n={}){I(e.schema);let s=["PRAGMA foreign_keys = ON;","BEGIN;"];for(let t of e.order){let r=e.schema.tables[t],o=Object.keys(r.columns);n.insertsOnly||s.push(un(t,r));let a=dn(t,o);for(let i of e.tables[t])s.push(a+"("+o.map(l=>cn(i[l])).join(", ")+");")}return s.join(`
+`)+`
+COMMIT;
+`}function it(e){return JSON.stringify(e.tables,null,2)+`
+`}function Rt(e,n){f(Object.hasOwn(e.tables,n),"CSV","unknown table "+n);let s=o=>o===null?"":'"'+String(o).replaceAll('"','""')+'"',t=Object.keys(e.schema.tables[n].columns),r=[t.map(s).join(",")];for(let o of e.tables[n])r.push(t.map(a=>s(o[a])).join(","));return r.join(`\r
+`)+`\r
+`}var mn=Uint32Array.from({length:256},(e,n)=>{let s=n;for(let t=0;t<8;t++)s=s&1?s>>>1^3988292384:s>>>1;return s>>>0});function lt(e){I(e.schema);let n=new TextEncoder,s=e.order.map(c=>{R(c,"CSV name");let g=n.encode(c+".csv"),y=n.encode(Rt(e,c)),b=-1;for(let h of y)b=b>>>8^mn[(b^h)&255];return{path:g,body:y,crc:(b^-1)>>>0,offset:0}}),t=s.reduce((c,g)=>c+76+2*g.path.length+g.body.length,22);f(t<=4294967295,"CSV","archive too large");let r=new Uint8Array(t),o=new DataView(r.buffer),a=0;function i(c){o.setUint16(a,c,!0),a+=2}function l(c){o.setUint32(a,c,!0),a+=4}function u(c){r.set(c,a),a+=c.length}function p(c){i(20),i(2048),i(0),i(0),i(33),l(c.crc),l(c.body.length),l(c.body.length),i(c.path.length),i(0)}for(let c of s)c.offset=a,l(67324752),p(c),u(c.path),u(c.body);let m=a;for(let c of s)l(33639248),i(20),p(c),i(0),i(0),i(0),l(0),l(c.offset),u(c.path);let d=a-m;return l(101010256),i(0),i(0),i(s.length),i(s.length),l(d),l(m),i(0),r}function ue(e,n){let s=e.trim(),t=Number(s);return f(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s)&&Number.isFinite(t)&&(t!==0||!/[1-9]/.test(s.split(/e/i,1)[0])),n,"expected a finite decimal number in range"),t}function De(e){f(typeof e=="string","schema","expected JSON text");let n=JSON.parse(e),s=[],t=/[{}]|"(?:[^"\\]|\\.)*"\s*:?|-?\d[\d.eE+-]*/g;for(let[r]of e.matchAll(t))if(r==="{")s.push(new Set);else if(r==="}")s.pop();else if(r.endsWith(":")){let o=JSON.parse(r.slice(0,-1)),a=s.at(-1);f(!a.has(o),"schema","duplicate JSON member "+o),a.add(o)}else r.startsWith('"')||ue(r,"JSON number");return n}function ct(e){return I(De(e))}var pn={code:"M8 6l-6 6 6 6m8-12 6 6-6 6m-2-15-4 18",external:"M6 18 18 6M7 6h11v11",download:"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",down:"M6 9l6 6 6-6",left:"M15 6l-6 6 6 6",right:"M9 6l6 6-6 6",data:"M3 6a9 3.5 0 1 0 18 0 9 3.5 0 1 0-18 0v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0",table:"M3 4h18v16H3zM3 9h18M9 9v11M3 14.5h18",grid:"M3 4h18v16H3zM3 9h18M9 9v11m6-11v11M3 14.5h18",map:"M8 3h8v6H8zM2 16h7v5H2zm13 0h7v5h-7zM12 9v3m-7 4v-4h14v4",sliders:"M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11M8 4h4v4H8zm6 6h4v4h-4zm-8 6h4v4H6z",compare:"M4 7h16l-4-4M20 17H4l4 4",braces:"M9 3H7q-2 0-2 2v4q0 3-3 3 3 0 3 3v4q0 2 2 2h2M15 3h2q2 0 2 2v4q0 3 3 3-3 0-3 3v4q0 2-2 2h-2",dice:"M6 3H18Q21 3 21 6V18Q21 21 18 21H6Q3 21 3 18V6Q3 3 6 3ZM7.5 7.5v.5h.5v-.5zM16 16v.5h.5V16zM12 12v.5h.5V12zM16 7.5V8h.5v-.5zM7.5 16v.5H8V16z",refresh:"M20 10a8 8 0 0 0-14-4l-2 3m0-6v6h6m-6 5a8 8 0 0 0 14 4l2-3m0 6v-6h-6",leaf:"M5 19C-1 6 14 8 20 3c3 17-9 19-15 16zm-2 3 12-11",user:"M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M5 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0m12 4h5",whale:"M3 20V12h4v8zm7 0V8h4v12zm7 0V4h4v16z",clock:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2",cancel:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M6 6l12 12",globe:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3Q4 12 12 21q8-9 0-18",bounds:"M7 3H3v18h4m10-18h4v18h-4M8 12h8m-5-3-3 3 3 3",shop:"M3 10l2-7h14l2 7q-3 5-6 0-3 5-6 0-3 5-6 0zm2 2v9h14v-9m-9 9v-5h4v5",key:"M14 4a5 5 0 1 1-3 9l-2 2v3H6v3H3v-5l7-7a5 5 0 0 1 4-5zm1 4h.5",link:"M9 8l2-2a5 5 0 0 1 7 7l-2 2m-1 1-2 2a5 5 0 0 1-7-7l2-2m1 6 6-6",check:"M4 12l5 5L20 6",plus:"M5 12h14M12 5v14",minus:"M5 12h14",fit:"M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5",search:"M17 10A7 7 0 1 1 3 10a7 7 0 1 1 14 0zm-2 5 6 6",close:"M6 6l12 12M6 18 18 6",upload:"M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5",edit:"M4 20l1-5L17 3l4 4L9 19zM14 6l4 4",arrow:"M3 12h17m-6-6 6 6-6 6",lock:"M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3",pin:"M8 3h8v7l3 3v2H5v-2l3-3zM12 15v6",spark:"M12 3Q13 11 21 12 13 13 12 21 11 13 3 12 11 11 12 3Z"},v=(e,n=17)=>'<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+pn[e]+'"/></svg>',E=e=>String(e).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;"),M=e=>document.getElementById(e),J=e=>typeof e=="string"?{type:e}:e,H=e=>e.toLocaleString("en-US");function de(e){if(e===null)return"<em>NULL</em>";if(e===void 0)return"<em>\u2014</em>";if(e==="")return'<em>""</em>';if(typeof e=="boolean")return'<span class="mono">'+e+"</span>";if(typeof e=="number")return'<span class="num">'+e+"</span>";let n={Standard:"slate",Plus:"blue",Pro:"purple",Late:"gold",Delivered:"jade",Cancelled:"red","In transit":"blue",High:"gold",Normal:"jade",Low:"slate",Urgent:"red"};return Object.hasOwn(n,e)?'<span class="badge '+n[e]+'">'+E(e)+"</span>":E(e)}function G(e,n,s,t=""){return'<button type="button" class="square" data-action="'+e+'" aria-label="'+E(s)+'" title="'+E(s)+'" '+t+">"+v(n)+"</button>"}var ut=e=>JSON.stringify(e,null,2);var Ct=["jade","blue","purple","gold","red"];function je(e,n){return Ct[Object.keys(e.tables).indexOf(n)%Ct.length]}function He(e,n,s){let t=e.tables[n],r=t.primaryKey?.includes(s),o=t.foreignKeys?.find(a=>a.columns.includes(s));return o?`<span class="fk ${je(e,o.table)}" title="${r?"Primary and foreign key":"Foreign key"} to ${o.table}">${v("link",14)}</span>`:r?`<span class="pk" title="Primary key">${v("key",14)}</span>`:'<span class="dot"></span>'}function Lt(e,n,s){let t=M("canvas"),r=Object.keys(e.tables),o=t.clientWidth,a=t.clientHeight,i=t.querySelector(".map-scroll"),l=i?.scrollLeft??0,u=i?.scrollTop??0,p=o<900,m=Math.min(4,r.length),d=p?36:Math.min(74,Math.max(54,o*.05)),c=p?190:Math.round(Math.max(198,Math.min((o-d*(m-1)-68)/m,244))),g=m*c+(m-1)*d+60,y=o<=620&&m>1?Math.min(1,Math.max(.72,o/(c*2+d+28))):Math.min(1,Math.max(.82,o/g)),b=s*y,h=Math.max(26,Math.ceil(24.5/y)),w=Math.max(o<=620?14:30,(o/b-(g-60))/2),x=r.map($=>57+Object.keys(e.tables[$].columns).length*h),j=Math.max(...x)+116,V=Math.max(22,(a/b-Math.max(...x)-38)/2),Z=r.map(($,K)=>({name:$,x:w+K%m*(c+d),y:V+Math.floor(K/m)*j+(Math.max(...x)-x[K])/2+(K%2===0?-15:14),h:x[K]})),C=Math.max(g,o/b),A=Math.max(a/b,...Z.map($=>$.y+$.h+48)),N=($,K)=>49+Object.keys(e.tables[$].columns).indexOf(K)*h+h/2,ge=[],Pe=0;for(let $ of Z){let K=e.tables[$.name];for(let be of K.foreignKeys??[]){let q=Z.find(Le=>Le.name===be.table),Y=q.x>$.x,W=Y?1:-1;Pe++,be.columns.forEach((Le,Je)=>{let he=$.x+(Y?c:0),z=$.y+N($.name,Le),ye=q.x+(Y?0:c),U=q.y+N(q.name,be.references[Je]),Me=(he+ye)/2+(Je%3-1)*6,Ne=Math.min(9,Math.abs(z-U)/2),kt=Math.sign(U-z),Ge=`M${he} ${z} H${Me-Ne*W} Q${Me} ${z} ${Me} ${z+kt*Ne} V${U-kt*Ne} Q${Me} ${U} ${Me+Ne*W} ${U} H${ye}`;if(Math.abs(U-z)<6&&(Ge="M"+he+" "+z+"L"+ye+" "+U),Math.abs($.x-q.x)>c+d+1||$.x===q.x||Math.abs($.y-q.y)>j/2){let Qt=Math.max($.y+$.h,q.y+q.h)+10+Pe%4*4;Ge=`M${he} ${z}h${W*14} V${Qt} H${ye-W*14} V${U} H${ye}`}ge.push(`<g class="wire ${je(e,q.name)}">
+          <title>${$.name}.${Le} \u2192 ${q.name}.${be.references[Je]}</title>
+          <path d="${Ge}"/><path d="M${he} ${z-5}l${W*9} 5-0.01 0L${he} ${z+5}"/>
+          <circle cx="${ye}" cy="${U}" r="3.5"/></g>`)})}}let Gt=Z.map(({name:$,x:K,y:be})=>{let q=e.tables[$];return`<article class="entity ${je(e,$)} ${$===n?"selected":""}" style="left:${K}px;top:${be}px;width:${c}px">
+      <button class="entity-head" data-action="table" data-name="${$}" aria-pressed="${$===n}" title="Browse ${$}">
+        <span class="tile">${v("table",15)}</span><strong>${E($)}</strong><small>${H(q.rows)}</small>
+      </button>
+      <div class="entity-body">${Object.entries(q.columns).map(([Y,W])=>`
+        <button data-action="rule" data-name="${$}" data-col="${Y}" class="field" title="Edit ${$}.${Y}">
+          ${He(e,$,Y)}<span>${Y}</span><small>${J(W).type}${J(W).nullable?"?":""}</small>
+        </button>`).join("")}</div>
+    </article>`}).join("");t.innerHTML=`<div class="map-scroll"><div style="width:${Math.ceil(C*b)}px;height:${Math.ceil(A*b)}px">
+    <div class="drawing" style="--field-height:${h}px;transform:scale(${b});width:${C}px;height:${A}px">
+      <svg class="wires" width="${C}" height="${A}" aria-label="${Pe} foreign key relationships">${ge.join("")}</svg>
+      ${Gt}
+    </div></div></div>
+    <div class="zoom">${G("out","minus","Zoom out")}<span>${Math.round(b*100)}%</span>${G("in","plus","Zoom in")}${G("fit","fit","Reset zoom")}</div>
+    <div class="legend"><span class="pk">${v("key",14)}</span> Primary key <span class="fk blue">${v("link",14)}</span> Foreign key</div>`,t.querySelector(".map-scroll").scrollTo(l,u)}var _=M("modal"),me=e=>M(e),Q=e=>M(e),Dt=e=>M(e),Nt=e=>e instanceof Error?e.message:String(e),Ht={shop:Qe,support:vt},fn={shop:"Online store",support:"Help desk",custom:"Custom schema"},gn={map:"Schema map",sliders:"Rules",compare:"Compare"},qt={"no-orders":["No orders","user"],whale:["Power buyer","whale"],late:["Late delivery","clock"],cancelled:["Cancellation","cancel"],unicode:["Unicode text","globe"],boundary:["Price boundary","bounds"],unassigned:["Unassigned","user"],quiet:["Quiet ticket","clock"],escalation:["Escalation","whale"]},dt="shop",_t=!0,S=I(Qe),k=Ke(S),Ve=k,T="customers",oe="map",pe=1,re=0,Re="",Ue="",fe="",mt="json",_e={json:"",sql:""},ve=!1,At=0,Oe=25,Ce=e=>e.order.reduce((n,s)=>n+e.tables[s].length,0);function Be(e,n=!1){let s=M("toast");s.textContent=e,s.className="show"+(n?" error":""),clearTimeout(At),At=window.setTimeout(()=>s.className="",n?7e3:2700)}function $e(e,n,s=!1){_.className=s?"wide":"",_.innerHTML=`<div class="dialog-top"><h2 id="modal-title">${E(e)}</h2>${G("close","close","Close")}</div>
+    ${n}<p id="problem" role="alert"></p>`,_.open||_.showModal()}function bn(){return k.scenarios.length?k.scenarios.join(", "):"No scenarios"}function bt(e,n,s){let t=Object.values(e.tables);if(t.reduce((r,o)=>r+o.rows,0)>25e3||t.reduce((r,o)=>r+o.rows*Object.keys(o.columns).length,0)>2e5||t.length>32||t.some(r=>Object.keys(r.columns).length>64))throw new Error("Workbench limit is 25,000 rows, 200,000 cells, 32 tables and 64 columns per table. Use the CLI for larger jobs.");return Ke(e,{seed:n,scenarios:s})}function ze(e,n,s=!0){let t=bt(e,s?e.seed??"sprig":xe(),s?[]:k.scenarios);dt=n,S=e,k=t,s&&(_t=Object.hasOwn(Ht,n),Ve=k,T=Object.keys(S.tables)[0],oe="map",pe=1),_.close(),re=0,Re="",ht(),Be(s?"Schema loaded":"Rules applied to "+H(Ce(k))+" rows")}function Ee(e,n=k.scenarios){k=bt(S,e,n),re=0,ht(),Be(`Generated ${H(Ce(k))} rows \xB7 ${hn(k.seed)}`)}function hn(e){return e.length>40?e.slice(0,40)+"\u2026":e}function zt(e=k.seed){return(S.seed??"sprig")===e?S:{...S,seed:e}}function xe(){let e=Q("seed");if(e.dataset.type!=="json")return e.value;let n=JSON.parse(e.value);if(typeof n!="string")throw new Error("Seed must be a JSON string");return n}function yn(){let e=k.seed.includes("\r");M("project").innerHTML=`<button class="select-project" data-action="project">${v(dt==="shop"?"shop":"data")}<span>${fn[dt]}</span>${v("down",14)}</button>`;let n=Object.entries(S.scenarios??{});M("controls").innerHTML=`
+    <div class="seed">
+      <h2>${v("sliders",18)}Generator</h2>
+      <div class="seed-heading"><label for="seed">Seed${e?" (JSON)":""}</label><button class="text" data-action="random" aria-label="Randomize seed">${v("dice",15)}Randomize</button></div>
+      <textarea id="seed" rows="1" class="mono" data-type="${e?"json":"string"}" spellcheck="false" autocomplete="off"
+        title="${e?"Enter a quoted JSON string":"Shift+Enter inserts a line break"}"></textarea>
+      <button class="primary generate" data-action="generate">${v("refresh",16)}Regenerate</button>
+    </div>
+    <div class="cases ${ve?"expanded":""}">
+      <div class="cases-top">
+        <h2>Edge cases <span class="counter">${k.scenarios.length} / ${n.length}</span></h2>
+        <button class="text clear" data-action="clear" ${k.scenarios.length?"":"disabled"}>Clear</button>
+        <button class="toggle-cases" data-action="expand" aria-label="Show edge cases" aria-expanded="${ve}">${v("down")}</button>
+      </div>
+      <div class="case-list">${n.length?n.map(([t,r],o)=>{let[a,i]=_t&&Object.hasOwn(qt,t)?qt[t]:[t,"spark"],l=k.scenarios.includes(t);return`<button class="case" data-action="case" data-id="${t}" role="switch" aria-checked="${l}">
+          <span class="case-icon ${["blue","purple","gold","red","jade","slate"][o%6]}">${v(i,16)}</span>
+          <span class="case-copy"><strong>${E(a)}</strong><small>${E(r.description)}</small></span>
+          <span class="switch"></span></button>`}).join(""):'<p class="quiet">Add named scenarios in the specification.</p>'}
+      </div>
+    </div>
+    <div class="side-end">
+      <button class="secondary" data-action="edit">${v("braces",16)}Edit schema</button>
+      <span>TableSprig <span class="mono">v0.1.0</span></span>
+    </div>`;let s=Q("seed");s.defaultValue=e?JSON.stringify(k.seed):k.seed,s.classList.toggle("multiline",s.value.includes(`
+`))}function Vt(){M("toolbar").innerHTML=`<div class="tabs">${Object.entries(gn).map(([e,n])=>`<button data-action="tab" data-id="${e}" aria-pressed="${e===oe}">${v(e,16)}${n}</button>`).join("")}</div>
+    <div class="metrics"><span>${k.order.length} tables</span><span>${H(Ce(k))} rows</span><span class="valid">${v("check",14)}Valid</span></div>`}function Ut(e){return`<div class="table-chooser ${je(S,T)}">${v("table",17)}
+    <select id="${e}" aria-label="Select table">${Object.keys(S.tables).map(n=>`<option ${T===n?"selected":""}>${n}</option>`).join("")}</select>${v("down",14)}</div>`}function wn(){let e=S.tables[T];M("canvas").innerHTML=`<div class="sheet">
+    <div class="sheet-top">${Ut("rules-table")}
+      <label>Rows <input type="number" id="row-count" min="0" max="25000" value="${e.rows}"></label>
+      <button data-action="size" class="secondary">Apply</button>
+    </div>
+    <div class="scroll"><table class="rules-table"><thead><tr><th>Column</th><th>Type</th><th>Generator</th><th>Settings</th><th></th></tr></thead>
+    <tbody>${Object.entries(e.columns).map(([n,s])=>{let t=J(s),r=e.foreignKeys?.find(a=>a.columns.includes(n)),o=r?`${r.table} (${r.references.join(", ")}) \xB7 ${r.weights?"weighted":"skew "+(r.skew??1)}`:t.rule?Object.entries(t.rule).filter(([a])=>a!=="kind").map(([a,i])=>a+"="+JSON.stringify(i)).join(" "):"Inferred from schema";return`<tr><td><button class="text" data-action="rule" data-name="${T}" data-col="${n}">${He(S,T,n)}${n}</button></td>
+        <td>${t.type}${t.nullable?"?":""}</td><td><span class="badge jade">${r?"relationship":t.rule?.kind??"auto"}</span></td>
+        <td class="mono" title="${E(o)}">${E(o)}</td>
+        <td>${G("rule","edit","Edit "+n,`data-name="${T}" data-col="${n}"`)}</td></tr>`}).join("")}</tbody></table></div></div>`}function It(e){return E(e.seed)+" \xB7 "+(e.scenarios.length?e.scenarios.map(E).join(", "):"base")}function kn(){let e=0,n=[];for(let s of k.order){let t=Ve.tables[s],r=k.tables[s],o=Object.keys(S.tables[s].columns);for(let a=0;a<Math.max(t.length,r.length);a++){let i=o.filter(l=>t[a]?.[l]!==r[a]?.[l]);if(i.length&&(e++,n.length<100))for(let l of i)n.length<100&&n.push(`<tr><td>${s} #${a+1}</td><td>${l}</td>
+          <td>${de(t[a]?.[l])}</td><td>${de(r[a]?.[l])}</td></tr>`)}}M("canvas").innerHTML=`<div class="sheet">
+    <div class="sheet-top"><strong>${H(e)} changed rows</strong><small>By position \xB7 first 100 cell changes</small>
+    <button data-action="pin" class="secondary">${v("pin",14)}Set baseline</button></div>
+    <div class="compare-seeds"><b>Before</b> ${It(Ve)} ${v("arrow",14)} <b>Now</b> ${It(k)}</div>
+    <div class="scroll">${n.length?`<table><thead><tr><th>Table &amp; row</th><th>Column</th><th>Before</th><th>Now</th></tr></thead><tbody>${n.join("")}</tbody></table>`:'<p class="empty">No differences. Randomize the seed or enable an edge case to compare.</p>'}</div></div>`}function se(){let e=M("canvas");e.className=oe,oe==="map"?Lt(S,T,pe):oe==="sliders"?wn():kn()}var pt=[];function Ft(){let e=S.tables[T];M("explorer").innerHTML=`<div class="explorer-top">${Ut("browse-table")}
+    <span class="count">${H(e.rows)} rows</span>
+    <div class="spacer"></div>
+    <label class="search">${v("search",16)}<input id="search" type="search" placeholder="Search rows" aria-label="Search rows" value="${E(Re)}"></label>
+    <div class="pager" id="pager"></div></div>
+    <div class="scroll rows"><table><thead><tr><th>#</th>${Object.keys(e.columns).map(n=>`<th><button data-action="rule" data-name="${T}" data-col="${n}">${He(S,T,n)}${n}</button></th>`).join("")}</tr></thead>
+    <tbody id="rows"></tbody></table></div>`,Bt()}function Bt(){let e=Re.toLowerCase();pt=k.tables[T].map((n,s)=>s).filter(n=>!e||Object.values(k.tables[T][n]).some(s=>String(s).toLowerCase().includes(e))),ft()}function ft(){let e=S.tables[T],n=pt.length,s=re*Oe;M("pager").innerHTML=`<span>${n?s+1:0}\u2013${Math.min(n,s+Oe)} of ${H(n)}</span>
+    ${G("prev","left","Previous page",re?"":"disabled")}${G("next","right","Next page",s+Oe>=n?"disabled":"")}`,M("rows").innerHTML=pt.slice(s,s+Oe).map(t=>{let r=k.tables[T][t];return`<tr data-row="${t}"><td><button data-action="row" data-index="${t}" aria-label="Inspect ${T} row ${t+1}">${t+1}</button></td>
+      ${Object.keys(e.columns).map(o=>{let a=e.foreignKeys?.find(i=>i.columns.includes(o));return`<td title="${E(r[o])}">${a&&r[o]!==null?`<button class="link" data-action="follow" data-index="${t}" data-id="${a.as}">${de(r[o])} ${v("external",12)}</button>`:de(r[o])}</td>`}).join("")}</tr>`}).join("")||`<tr><td colspan="${Object.keys(e.columns).length+1}" class="empty">No rows found</td></tr>`,M("rows").closest(".scroll").scrollTop=0}function ht(){yn(),Vt(),se(),Ft()}function yt(e,n=0){if(T=e,re=Math.floor(n/Oe),Re="",se(),Ft(),oe==="map"){let s=document.querySelector(".map-scroll"),t=s.getBoundingClientRect(),r=document.querySelector(".entity.selected").getBoundingClientRect();(r.left<t.left||r.right>t.right)&&s.scrollBy((r.left+r.right-t.left-t.right)/2,0),(r.top<t.top||r.bottom>t.bottom)&&s.scrollBy(0,r.top-t.top-15)}}function Pt(e,n,s){return n.columns.every((t,r)=>e[t]!==null&&e[t]===s[n.references[r]])}function vn(e,n){let s=S.tables[T].foreignKeys.find(o=>o.as===n),t=k.tables[T][e],r=k.tables[s.table].findIndex(o=>Pt(t,s,o));r>=0&&Fe(s.table,r)}function Fe(e,n){yt(e,n);let s=document.querySelector('tr[data-row="'+n+'"]');s.classList.add("highlight"),s.scrollIntoView({block:"nearest"});let t=S.tables[e],r=k.tables[e][n],o=[];for(let a of k.order)for(let i of S.tables[a].foreignKeys??[]){if(i.table!==e)continue;let l=k.tables[a].flatMap((u,p)=>Pt(u,i,r)?[p]:[]);o.push(`<h3>${a} via ${i.as} \xB7 ${l.length} rows</h3>
+      <div class="related">${l.map(u=>`<button class="secondary" data-action="child" data-name="${a}" data-index="${u}">#${u+1} ${v("arrow",12)}</button>`).join("")}</div>`)}$e(`${e} \xB7 Row ${n+1}`,`<dl>${Object.entries(r).map(([a,i])=>{let l=t.foreignKeys?.find(u=>u.columns.includes(a));return`<dt>${a}</dt><dd>${l&&i!==null?`<button class="link" data-action="follow" data-id="${l.as}" data-index="${n}">${de(i)} \u2192 ${l.table}</button>`:de(i)}</dd>`}).join("")}</dl>${o.join("")}`)}function gt(e){_.open&&Q("spec")?_e[mt]=Q("spec").value:(_e.json=ut(zt(xe())),_e.sql=""),mt=e;let n=e==="sql";$e("Edit schema",`<div class="editor-options"><div class="tabs">
+      <button data-action="json-mode" aria-pressed="${!n}">JSON specification</button>
+      <button data-action="sql-mode" aria-pressed="${n}">SQL DDL</button></div>
+      <label class="upload">${v("upload",15)} Open file<input type="file" id="file" accept=".json,.sql"></label></div>
+    <p>${n?"CREATE TABLE only. The parser never runs your SQL. Imported tables start with 10 rows.":"Edit tables, rules and scenarios. Applying a specification starts a new comparison."}</p>
+    <textarea id="spec" aria-label="Schema source" spellcheck="false" maxlength="2000000"></textarea>
+    <div class="actions"><button class="secondary" data-action="check">Check schema</button>
+    <button class="primary" data-action="apply">Apply schema</button></div>`,!0),Q("spec").value=_e[e]}function Kt(){let e=Q("spec").value;return mt==="sql"?rt(e):ct(e)}var xn={name:{kind:"name"},email:{kind:"email"},template:{kind:"template",pattern:"value-{#}"},integer:{kind:"integer",min:1,max:100},sequence:{kind:"sequence",start:1,step:1},real:{kind:"real",min:0,max:100,precision:2},date:{kind:"date",start:"2025-01-01",end:"2025-12-31"},choice:{kind:"choice",values:["A","B"],weights:[7,3]},constant:{kind:"constant",value:""},after:{kind:"after",from:"created",minDays:1,maxDays:5},copy:{kind:"copy",from:"parent.name"},multiply:{kind:"multiply",left:"quantity",right:"price"},sum:{kind:"sum",table:"items",via:"order",column:"amount"},when:{kind:"when",from:"status",equals:"open",then:{kind:"constant",value:!0},else:{kind:"constant",value:!1}}};function $n(e,n){Ue=e,fe=n;let s=S.tables[e],t=J(s.columns[n]),r=s.foreignKeys?.find(a=>a.columns.includes(n)),o={text:["name","email","template"],integer:["sequence","integer","multiply","sum"],real:["sequence","integer","real","multiply","sum"],boolean:[],date:["date","after"],timestamp:["date","after"]}[t.type].concat(["choice","constant","copy","when"]);t.rule&&!o.includes(t.rule.kind)&&o.push(t.rule.kind),$e(e+"."+n,`<p>${t.type} \xB7 ${t.nullable?"Nullable":"Required"} \xB7 ${s.rows} rows</p>
+    ${r?`<p>Linked through <b>${r.as}</b> to ${r.table} (${r.references.join(", ")}). Changes affect the entire relationship.</p>
+      ${r.weights?'<label>Parent weights (JSON)<textarea class="mini" id="weights">'+E(JSON.stringify(r.weights))+"</textarea></label>":'<label>Parent skew <input id="skew" inputmode="decimal" value="'+(r.skew??1)+'"></label>'}
+      <label>Minimum children per parent <input id="minimum" type="number" min="0" value="${r.minChildren??0}"></label>`:`<label>Generator<select id="kind">${["auto",...o].map(a=>`<option ${(t.rule?.kind??"auto")===a?"selected":""}>${a}</option>`).join("")}</select></label>
+      <div id="rule-fields"></div>`}
+    ${(r?r.columns.every(a=>J(s.columns[a]).nullable):t.nullable)?`<label>Null rate (0\u20131)<input inputmode="decimal" id="nullRate" value="${r?.nullRate??t.nullRate??(t.rule?0:.1)}"></label>`:""}
+    <div class="actions"><button class="secondary" data-action="close">Cancel</button><button class="primary" data-action="apply-rule">Apply rule</button></div>`),r||Jt()}function Jt(){let e=J(S.tables[Ue].columns[fe]),n=Dt("kind").value,s=me("nullRate");s&&e.nullRate===void 0&&!ke(s)&&(s.value=s.defaultValue=n==="auto"?"0.1":"0");let t=e.rule?.kind===n?e.rule:structuredClone(xn[n]);if(t&&t!==e.rule){let i=k.tables[Ue][0]?.[fe]??{integer:1,real:1,text:"Sample",date:"2025-01-01",timestamp:"2025-01-01T00:00:00Z",boolean:!0}[e.type];t.kind==="constant"&&(t.value=i),t.kind==="choice"&&e.type!=="text"&&(t.values=[i],t.weights=[1]),t.kind==="date"&&e.type==="timestamp"&&(t.start+="T00:00:00Z",t.end+="T00:00:00Z")}let r=t?.kind==="sequence"?{start:1,step:1,...t}:t?.kind==="real"?{precision:2,...t}:t,o=r?Object.entries(r).filter(([i])=>i!=="kind"):[];n==="email"&&!o.length&&o.push(["from",""]),n==="choice"&&!o.some(([i])=>i==="weights")&&o.push(["weights",[]]);let a=M("rule-fields");a.replaceChildren(),o.length||(a.innerHTML="<p>Uses built-in defaults for this column.</p>");for(let[i,l]of o){let u=["values","weights","value","equals","then","else"].includes(i)||i==="pattern"&&l.includes("\r"),p=document.createElement("label");p.textContent=i+(u?" (JSON)":"");let m=document.createElement(u||i==="pattern"?"textarea":"input");m instanceof HTMLTextAreaElement&&(m.className="mini"),typeof l=="number"&&!u&&(m.inputMode="decimal"),m.dataset.param=i,m.dataset.type=u?"json":typeof l,m.defaultValue=u?JSON.stringify(l):String(l),p.append(m),a.append(p)}}function ke(e){return e.value!==e.defaultValue}function Mn(){let e=structuredClone(S),n=e.tables[Ue],s=J(n.columns[fe]),t=n.foreignKeys?.find(o=>o.columns.includes(fe));if(t)ke(me("minimum"))&&(t.minChildren=ue(me("minimum").value,"minChildren")),t.weights?ke(Q("weights"))&&(t.weights=De(Q("weights").value)):ke(me("skew"))&&(t.skew=ue(me("skew").value,"skew"));else{let o=Dt("kind").value;if(o==="auto")delete s.rule;else{let a=s.rule?.kind===o?s.rule:void 0,i=a?{...a}:{kind:o};for(let l of _.querySelectorAll("[data-param]")){if(a&&!ke(l))continue;let u=l.dataset.param,p=l.value,m=l.dataset.type==="json"?De(p):l.dataset.type==="number"?ue(p,u):p;u==="from"&&o==="email"&&p===""||u==="weights"&&Array.isArray(m)&&!m.length?delete i[u]:i[u]=m}s.rule=i}(s.rule||typeof n.columns[fe]!="string")&&(n.columns[fe]=s)}let r=me("nullRate");r&&ke(r)&&((t??s).nullRate=ue(r.value,"nullRate")),ze(I(e),"custom",!1)}function Sn(){let e=[["json","JSON","One object containing all tables"],["sql","SQLite script","STRICT tables and INSERT statements"],["inserts","SQL inserts","Existing compatible tables"],["csv","CSV bundle","ZIP with one UTF-8 file per table"],["schema","Specification","Reusable JSON schema and current seed"]];$e("Export fixtures",`<p>${H(Ce(k))} rows \xB7 ${E(k.seed)} \xB7 ${E(bn())}</p>
+    ${e.map(([n,s,t])=>`<button class="option" data-action="download" data-id="${n}">
+      ${v("download")}<span><strong>${s}</strong><small>${t}</small></span>${v("right")}</button>`).join("")}
+    <p>Specifications include scenario definitions. Pass active IDs with <code>--scenario</code> in the CLI. For a verified database file, use <code>-f sqlite -o demo.db</code>.</p>`)}function Tn(e){let n=e==="csv"?lt(k):e==="schema"?ut(zt()):e==="json"?it(k):at(k,{insertsOnly:e==="inserts"}),s=e==="csv"?"zip":e==="schema"||e==="json"?"json":"sql",t=new Blob([typeof n=="string"?n:new Uint8Array(n)],{type:"application/octet-stream"}),r=document.createElement("a");r.href=URL.createObjectURL(t),r.download="tablesprig-"+e+"."+s,r.click(),window.setTimeout(()=>URL.revokeObjectURL(r.href),1e4),_.close()}function jn(e){let{action:n,id:s="",name:t="",col:r="",index:o=""}=e.dataset;switch(n){case"about":$e("Local by design",`<p>This tab builds synthetic rows from a schema and a seed. Nothing is uploaded or saved. Reloading resets the workbench.</p>
+      <p>Click a table header to browse rows, a column to edit its rule, or a row number to explore links. Use Compare to review changes.</p>
+      <p>The browser supports JSON and a limited CREATE TABLE grammar. Only the offline CLI can inspect a closed SQLite database.</p>`);break;case"project":$e("Choose a schema",`<p>Loading a schema replaces the current workbench and comparison.</p>
+      <button class="option" data-action="load" data-id="shop">${v("shop")}<span><strong>Online store</strong><small>Customers, orders, products and totals</small></span>${v("right")}</button>
+      <button class="option" data-action="load" data-id="support">${v("user")}<span><strong>Help desk</strong><small>Tickets and composite assignments</small></span>${v("right")}</button>
+      <button class="option" data-action="edit">${v("braces")}<span><strong>Custom schema</strong><small>Open or paste JSON or SQL DDL</small></span>${v("right")}</button>`);break;case"load":ze(I(Ht[s]),s);break;case"close":_.close();break;case"generate":Ee(xe());break;case"random":Ee("sprig-"+crypto.getRandomValues(new Uint32Array(1))[0].toString(36));break;case"case":Ee(xe(),k.scenarios.includes(s)?k.scenarios.filter(a=>a!==s):[...k.scenarios,s]);break;case"clear":Ee(xe(),[]);break;case"expand":ve=!ve,e.closest(".cases").classList.toggle("expanded",ve),e.setAttribute("aria-expanded",String(ve));break;case"tab":oe=s,Vt(),se();break;case"pin":Ve=k,se(),Be("Current rows saved as baseline");break;case"in":pe=Math.min(1.8,pe+.1),se();break;case"out":pe=Math.max(.4,pe-.1),se();break;case"fit":pe=1,se();break;case"table":yt(t);break;case"prev":re--,ft();break;case"next":re++,ft();break;case"row":Fe(T,+o);break;case"child":Fe(t,+o);break;case"follow":vn(+o,s);break;case"rule":$n(t,r);break;case"apply-rule":Mn();break;case"size":{let a=structuredClone(S);a.tables[T].rows=ue(me("row-count").value,"rows"),ze(I(a),"custom",!1);break}case"edit":case"json-mode":gt("json");break;case"sql-mode":gt("sql");break;case"check":{let a=Kt(),i=bt(a,a.seed??"sprig",[]);M("problem").className="success",M("problem").textContent="Valid \xB7 "+H(Ce(i))+" rows";break}case"apply":ze(Kt(),"custom");break;case"export":Sn();break;case"download":Tn(s);break}}function wt(e){_.open?(M("problem").className="",M("problem").textContent=Nt(e),M("problem").scrollIntoView({block:"nearest"})):Be(Nt(e),!0)}document.addEventListener("click",e=>{let n=e.target,s=n.closest("[data-action]");try{if(s){if(jn(s),!_.open&&!s.isConnected&&e.detail===0){let t=["action","id","name","col"].filter(r=>s.dataset[r]).map(r=>"[data-"+r+'="'+s.dataset[r]+'"]').join("");document.querySelector(t)?.focus({preventScroll:!0})}}else{let t=n.closest("tr[data-row]");t&&!window.getSelection()?.toString()&&Fe(T,Number(t.dataset.row))}}catch(t){wt(t)}});document.addEventListener("change",async e=>{let n=e.target;try{if(n.id==="kind"&&Jt(),(n.id==="browse-table"||n.id==="rules-table")&&yt(n.value),n.id==="file"&&n.files?.length){let s=n.files[0];if(s.size>2e6||!/\.(json|sql)$/i.test(s.name))throw new Error("Choose .json or .sql up to 2 MB.");let t=new TextDecoder("utf-8",{fatal:!0}).decode(await s.arrayBuffer());if(!n.isConnected)return;gt(s.name.toLowerCase().endsWith(".sql")?"sql":"json"),Q("spec").value=t}}catch(s){wt(s)}});document.addEventListener("input",e=>{let n=e.target;n.id==="seed"&&n.classList.toggle("multiline",n.value.includes(`
+`)),n.id==="search"&&(Re=n.value,re=0,Bt())});document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&document.activeElement?.id==="seed"){e.preventDefault();try{Ee(xe())}catch(n){wt(n)}}});document.querySelectorAll("[data-icon]").forEach(e=>e.innerHTML=v(e.dataset.icon,e.dataset.icon==="external"?13:16));new ResizeObserver(()=>{oe==="map"&&se()}).observe(M("canvas"));ht();})();
+</script>
+</body>
+</html>

@@ -1,8 +1,0 @@
-node_modules/
-dist/
-site/
-*.tgz
-.DS_Store
-coverage/
-test-results/
-portable/
